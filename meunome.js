@@ -3,12 +3,22 @@
  * meunome.js
  */
 
+// ============================================================================
+// ESTADO GLOBAL DA ATIVIDADE
+// TOTAL: número de tentativas disponíveis para montar o nome
+// currentName: nome digitado pelo usuário em maiúsculas
+// attempts / correct / misses: contadores de tentativas, acertos e erros
+// ============================================================================
 var TOTAL = 5; // número de tentativas de montar o nome
 var currentAudio = null, ptVoice = null;
 var speechGeneration = 0;
 var currentName = '';
 var attempts = 0, correct = 0, misses = 0;
 
+// ============================================================================
+// SISTEMA DE ÁUDIO DUPLO (GOOGLE TTS + WEB SPEECH API NATIVA)
+// Mesmo padrão dos outros módulos: Google TTS no desktop, nativo síncrono no iOS
+// ============================================================================
 function loadVoices() {
     if (!('speechSynthesis' in window)) return;
     var v = window.speechSynthesis.getVoices();
@@ -139,6 +149,13 @@ function speakNativo(text, onEnd, gen) {
     }
 }
 
+// ============================================================================
+// ANÁLISE DO NOME DIGITADO
+// analyzeName: lê o campo de texto e chama showNameAnalysis com o nome em maiúsculas
+// showNameAnalysis: exibe as letras coloridas (vogais verdes, consoantes azuis),
+//   conta vogais e consoantes e ativa o quadro de escrita e o exercício de montagem
+// speakName: narra o nome completo; speakNameSpelled: soletra letra por letra
+// ============================================================================
 function playInstruction() {
     var btn = document.getElementById('btnInstruction');
     if (btn) btn.classList.add('speaking');
@@ -335,6 +352,9 @@ function renderExercise() {
     }
 }
 
+// pickLetter: adiciona a letra tocada ao próximo slot e verifica se o nome foi completado
+// checkBuilt: compara o nome montado com o nome correto e dá feedback sonoro e visual
+// showCompletion: exibe tela de parabéns e salva progresso
 function pickLetter(ch, btn) {
     if (btn.disabled) return;
     btn.disabled = true;
@@ -380,6 +400,11 @@ function showCompletion() {
     speak('Parabéns! Você aprendeu a montar o seu nome: ' + currentName);
 }
 
+// ============================================================================
+// PERSISTÊNCIA DE PROGRESSO
+// salvarProgresso: salva progresso da lição 'meunome' via AprendIDosAuth (Supabase + localStorage)
+// salvarEVerOutras: botão da tela de conclusão — salva e redireciona para licoes.html
+// ============================================================================
 function salvarProgresso() {
     var data = { completed: true, score: correct, total: 1, name: currentName, savedAt: new Date().toISOString() };
     if (window.AprendIDosAuth && window.AprendIDosAuth.saveLessonProgress) {
@@ -447,6 +472,14 @@ document.addEventListener('click', function(e) {
 
 // ============================================================
 // TOUCH WRITING / CALIGRAFIA E ASSINATURA DIGITAL COM AVALIAÇÃO
+// initWritingCanvas: inicializa canvas, configura resolução, eventos e avaliação
+// getCanvasLayout: calcula a melhor fonte e posição para o nome (1 ou múltiplas linhas)
+// setupCanvasResolution: ajusta DPR e reescala traços ao redimensionar
+// attachCanvasEvents: captura pointerdown/move/up para traçar as letras com o dedo
+// evaluateWriting: avalia cobertura de cada letra do nome com base nos traços do usuário
+// clearWritingCanvas / redrawWritingCanvas / renderLetterTracker: limpeza, redesenho
+//   e indicadores visuais de progresso por letra
+// letterTraceTips: dicas pedagógicas de como traçar cada letra do alfabeto
 // ============================================================
 var writingCanvas = null;
 var writingCtx = null;

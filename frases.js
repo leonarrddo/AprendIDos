@@ -3,6 +3,12 @@
  * frases.js
  */
 
+// ============================================================================
+// BANCO DE FRASES POR NÍVEL DE DIFICULDADE
+// Fácil (3-4 palavras), Médio (4-5 palavras) e Difícil (5-7 palavras)
+// Cada frase tem o texto, as palavras separadas (para o exercício de montagem),
+// o texto de áudio e o emoji decorativo
+// ============================================================================
 var sentenceBank = [
     // NÍVEL FÁCIL (3 a 4 palavras)
     { text: 'A CASA É BONITA', words: ['A', 'CASA', 'É', 'BONITA'], audio: 'A casa é bonita', level: 'facil', emoji: '🏠' },
@@ -42,43 +48,26 @@ var currentAudio = null, ptVoice = null;
 var speechGeneration = 0;
 var currentDemoFilter = 'todos';
 
-function stopAllAudio() {
-    speechGeneration++;
-    if (currentAudio) {
-        try {
-            currentAudio.pause();
-            currentAudio.currentTime = 0;
-            currentAudio.src = '';
-            currentAudio.onended = null;
-            currentAudio.onerror = null;
-        } catch(e) {}
-        currentAudio = null;
-    }
-    if ('speechSynthesis' in window) {
-        try {
-            window.speechSynthesis.cancel();
-        } catch(e) {}
-    }
-    document.querySelectorAll('.speaking').forEach(function(el) {
-        el.classList.remove('speaking');
-    });
-}
+// ============================================================================
+// SISTEMA DE ÁUDIO DUPLO (GOOGLE TTS + WEB SPEECH API NATIVA)
+// Mesmo padrão dos outros módulos: Google TTS no desktop, nativo síncrono no iOS
+// ============================================================================
 
 function loadVoices() {
     if (!('speechSynthesis' in window)) return;
     var v = window.speechSynthesis.getVoices();
     if (!v || v.length === 0) return;
     ptVoice =
-        v.find(function(x) { return x.lang === 'pt-BR'; }) ||
-        v.find(function(x) { return x.lang === 'pt_BR'; }) ||
-        v.find(function(x) { return x.lang.startsWith('pt'); }) || null;
+        v.find(function (x) { return x.lang === 'pt-BR'; }) ||
+        v.find(function (x) { return x.lang === 'pt_BR'; }) ||
+        v.find(function (x) { return x.lang.startsWith('pt'); }) || null;
 }
 if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
 
-var isIOS = (function() {
+var isIOS = (function () {
     if (typeof navigator === 'undefined') return false;
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 })();
 
 function speak(text, onEnd) {
@@ -108,27 +97,27 @@ function speak(text, onEnd) {
         var audio = new Audio();
         currentAudio = audio;
 
-        audio.onended = function() {
+        audio.onended = function () {
             if (currentGen !== speechGeneration) return;
-            document.querySelectorAll('.speaking').forEach(function(el) { el.classList.remove('speaking'); });
+            document.querySelectorAll('.speaking').forEach(function (el) { el.classList.remove('speaking'); });
             currentAudio = null;
             if (onEnd) onEnd();
         };
 
-        audio.onerror = function() {
+        audio.onerror = function () {
             triggerFallback();
         };
 
         audio.src = url;
         var p = audio.play();
         if (p !== undefined) {
-            p.then(function() {
+            p.then(function () {
                 // Áudio do Google iniciado com sucesso
-            }).catch(function() {
+            }).catch(function () {
                 triggerFallback();
             });
         }
-    } catch(e) {
+    } catch (e) {
         triggerFallback();
     }
 }
@@ -136,14 +125,14 @@ function speak(text, onEnd) {
 function speakNativo(text, onEnd, gen) {
     if (gen !== undefined && gen !== speechGeneration) return;
     if (!('speechSynthesis' in window)) {
-        document.querySelectorAll('.speaking').forEach(function(el) { el.classList.remove('speaking'); });
+        document.querySelectorAll('.speaking').forEach(function (el) { el.classList.remove('speaking'); });
         if (onEnd) onEnd();
         return;
     }
 
     try {
         window.speechSynthesis.cancel();
-    } catch(e) {}
+    } catch (e) { }
 
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'pt-BR';
@@ -154,9 +143,9 @@ function speakNativo(text, onEnd, gen) {
     if (!ptVoice) loadVoices();
     if (ptVoice) u.voice = ptVoice;
 
-    var cleanup = function() {
+    var cleanup = function () {
         if (gen !== undefined && gen !== speechGeneration) return;
-        document.querySelectorAll('.speaking').forEach(function(el) { el.classList.remove('speaking'); });
+        document.querySelectorAll('.speaking').forEach(function (el) { el.classList.remove('speaking'); });
         if (onEnd) onEnd();
     };
 
@@ -166,13 +155,13 @@ function speakNativo(text, onEnd, gen) {
     // No iOS, a chamada DEVE ser síncrona dentro do gesto do usuário.
     // No Windows/Chrome, o delay de 80ms evita bug de cancelamento imediato.
     if (isIOS) {
-        try { window.speechSynthesis.speak(u); } catch(e) { cleanup(); }
+        try { window.speechSynthesis.speak(u); } catch (e) { cleanup(); }
     } else {
-        setTimeout(function() {
+        setTimeout(function () {
             if (gen !== undefined && gen !== speechGeneration) return;
             try {
                 window.speechSynthesis.speak(u);
-            } catch(e) {
+            } catch (e) {
                 cleanup();
             }
         }, 80);
@@ -182,17 +171,25 @@ function speakNativo(text, onEnd, gen) {
 function playInstruction() {
     var btn = document.getElementById('btnInstruction');
     if (btn) btn.classList.add('speaking');
-    speak('Aprenda a formar frases simples. Toque nas palavras na ordem correta para montar a frase.', function() {
+    speak('Aprenda a formar frases simples. Toque nas palavras na ordem correta para montar a frase.', function () {
         if (btn) btn.classList.remove('speaking');
     });
 }
 
 function playDemo(phrase, cardEl) {
     if (cardEl) cardEl.classList.add('speaking');
-    speak(phrase, function() {
+    speak(phrase, function () {
         if (cardEl) cardEl.classList.remove('speaking');
     });
 }
+
+// ============================================================================
+// GRADE DE DEMONSTRAÇÃO DE FRASES
+// renderDemoGrid: gera os cards clicáveis das frases para o usuário ouvir antes do exercício
+// filterDemoPhrases: filtra os cards por nível (Fácil / Médio / Difícil / Todos)
+// getLevelBadgeHtml: retorna o HTML do badge colorido de nível da frase
+// ============================================================================
+
 
 function getLevelBadgeHtml(level) {
     var map = {
@@ -211,35 +208,35 @@ function renderDemoGrid(filter) {
 
     var filtered = sentenceBank;
     if (currentDemoFilter !== 'todos') {
-        filtered = sentenceBank.filter(function(s) { return s.level === currentDemoFilter; });
+        filtered = sentenceBank.filter(function (s) { return s.level === currentDemoFilter; });
     }
 
     grid.innerHTML = '';
-    filtered.forEach(function(item) {
+    filtered.forEach(function (item) {
         var card = document.createElement('div');
         card.className = 'demo-card';
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
         card.setAttribute('aria-label', item.text + ' — Nível ' + item.level);
-        
-        card.innerHTML = 
+
+        card.innerHTML =
             '<div class="demo-card-header">' +
-                '<span style="font-size:1.6rem;">' + (item.emoji || '💬') + '</span>' +
-                getLevelBadgeHtml(item.level) +
+            '<span style="font-size:1.6rem;">' + (item.emoji || '💬') + '</span>' +
+            getLevelBadgeHtml(item.level) +
             '</div>' +
             '<div class="demo-phrase">' + item.text + '</div>' +
             '<div class="demo-footer">' +
-                '<span class="demo-hint"><i class="fas fa-volume-up"></i> Toque para ouvir</span>' +
+            '<span class="demo-hint"><i class="fas fa-volume-up"></i> Toque para ouvir</span>' +
             '</div>';
 
-        card.onclick = function() { playDemo(item.audio, card); };
-        card.onkeydown = function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); playDemo(item.audio, card); } };
+        card.onclick = function () { playDemo(item.audio, card); };
+        card.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); playDemo(item.audio, card); } };
         grid.appendChild(card);
     });
 }
 
 function filterDemoPhrases(level, btn) {
-    document.querySelectorAll('.btn-filter-tab').forEach(function(b) {
+    document.querySelectorAll('.btn-filter-tab').forEach(function (b) {
         b.classList.remove('active');
         b.setAttribute('aria-selected', 'false');
     });
@@ -259,11 +256,20 @@ function shuffle(arr) {
     return a;
 }
 
+// ============================================================================
+// EXERCÍCIO DE MONTAGEM DE FRASES
+// initExercise: sorteia 8 frases (3 fáceis + 3 médias + 2 difíceis) e inicia o exercício
+// loadQuestion: carrega a frase atual e chama renderSlotsAndTiles
+// renderSlotsAndTiles: renderiza os slots vazios e as fichas de palavras embaralhadas
+// pickWord: adiciona a palavra clicada ao próximo slot e chama checkSentence quando completo
+// checkSentence: compara a montagem com a frase correta e dá feedback sonoro
+// showCompletion: exibe resumo final e salva progresso
+// ============================================================================
 function initExercise() {
     stopAllAudio();
-    var fac = shuffle(sentenceBank.filter(function(x) { return x.level === 'facil'; })).slice(0, 3);
-    var med = shuffle(sentenceBank.filter(function(x) { return x.level === 'medio'; })).slice(0, 3);
-    var dif = shuffle(sentenceBank.filter(function(x) { return x.level === 'dificil'; })).slice(0, 2);
+    var fac = shuffle(sentenceBank.filter(function (x) { return x.level === 'facil'; })).slice(0, 3);
+    var med = shuffle(sentenceBank.filter(function (x) { return x.level === 'medio'; })).slice(0, 3);
+    var dif = shuffle(sentenceBank.filter(function (x) { return x.level === 'dificil'; })).slice(0, 2);
     questions = fac.concat(med).concat(dif);
     TOTAL = questions.length;
 
@@ -319,7 +325,7 @@ function renderSlotsAndTiles(q) {
 
     if (slotsContainer) {
         slotsContainer.innerHTML = '';
-        q.words.forEach(function(_, idx) {
+        q.words.forEach(function (_, idx) {
             var slot = document.createElement('div');
             slot.className = 'sentence-slot';
             slot.setAttribute('data-idx', idx);
@@ -334,14 +340,14 @@ function renderSlotsAndTiles(q) {
 
     if (tilesContainer) {
         tilesContainer.innerHTML = '';
-        scrambled.forEach(function(word, idx) {
+        scrambled.forEach(function (word, idx) {
             var btn = document.createElement('button');
             btn.className = 'btn-word-tile';
             btn.textContent = word;
             btn.setAttribute('data-word', word);
             btn.setAttribute('data-idx', idx);
             btn.setAttribute('aria-label', 'Palavra ' + word);
-            btn.onclick = function() { pickWord(word, btn); };
+            btn.onclick = function () { pickWord(word, btn); };
             tilesContainer.appendChild(btn);
         });
     }
@@ -378,12 +384,12 @@ function checkSentence() {
     if (isCorrect) {
         hits++;
         var h = document.getElementById('hitsCount'); if (h) h.textContent = hits;
-        document.querySelectorAll('.sentence-slot').forEach(function(s) { s.classList.add('correct'); });
+        document.querySelectorAll('.sentence-slot').forEach(function (s) { s.classList.add('correct'); });
         if (fb) fb.innerHTML = '<div class="feedback-msg success"><i class="fas fa-check-circle"></i> Parabéns! Frase correta!</div>';
         speak('Muito bem! ' + q.audio);
 
         var isLast = currentIdx >= TOTAL - 1;
-        setTimeout(function() {
+        setTimeout(function () {
             if (fb && !fb.querySelector('.btn-next')) {
                 var btnNext = document.createElement('button');
                 btnNext.className = 'btn-next';
@@ -398,7 +404,7 @@ function checkSentence() {
         misses++;
         var m = document.getElementById('missesCount'); if (m) m.textContent = misses;
         errorLog.push({ phrase: q.text, chosen: built, level: q.level });
-        document.querySelectorAll('.sentence-slot').forEach(function(s) { s.classList.add('wrong'); });
+        document.querySelectorAll('.sentence-slot').forEach(function (s) { s.classList.add('wrong'); });
         if (fb) {
             fb.innerHTML = '<div class="feedback-msg error"><i class="fas fa-redo"></i> Ordem incorreta. Tente novamente!</div><br>' +
                 '<button class="btn-next" onclick="retryCurrentSentence()"><i class="fas fa-redo"></i> Tentar de novo</button>';
@@ -419,7 +425,7 @@ function playQuestionAudio() {
     var q = questions[currentIdx];
     var btn = document.getElementById('btnExerciseAudio');
     if (btn) btn.classList.add('speaking');
-    speak('Monte a frase: ' + q.audio, function() {
+    speak('Monte a frase: ' + q.audio, function () {
         if (btn) btn.classList.remove('speaking');
     });
 }
@@ -427,7 +433,7 @@ function playQuestionAudio() {
 function playHelpExercise() {
     var btn = document.getElementById('btnHelpExercise');
     if (btn) btn.classList.add('speaking');
-    speak('Toque nas palavras abaixo na ordem correta para formar a frase ouvida.', function() {
+    speak('Toque nas palavras abaixo na ordem correta para formar a frase ouvida.', function () {
         if (btn) btn.classList.remove('speaking');
     });
 }
@@ -459,7 +465,7 @@ function showCompletion() {
     if (errList) errList.innerHTML = '';
     if (errorLog.length > 0 && errSum && errList) {
         errSum.style.display = 'block';
-        errorLog.forEach(function(e) {
+        errorLog.forEach(function (e) {
             var li = document.createElement('li');
             li.innerHTML = 'Frase: <strong>' + e.phrase + '</strong> ' + (e.level ? '(' + e.level + ')' : '');
             errList.appendChild(li);
@@ -470,10 +476,15 @@ function showCompletion() {
     speak('Parabéns! Você concluiu as frases simples. ' + msg);
 }
 
+// ============================================================================
+// PERSISTÊNCIA DE PROGRESSO
+// salvarProgresso: salva pontuação de 'frases' via AprendIDosAuth (Supabase + localStorage)
+// salvarEVerOutras: salva e redireciona para licoes.html
+// ============================================================================
 function salvarProgresso() {
     var data = { completed: true, score: hits, total: TOTAL, misses: misses, savedAt: new Date().toISOString() };
     if (window.AprendIDosAuth && window.AprendIDosAuth.saveLessonProgress) {
-        try { return window.AprendIDosAuth.saveLessonProgress('frases', data); } catch(e) {}
+        try { return window.AprendIDosAuth.saveLessonProgress('frases', data); } catch (e) { }
     }
     return Promise.resolve({ status: 'failed', success: false, localSaved: false, synced: false });
 }
@@ -497,14 +508,14 @@ async function salvarEVerOutras(event) {
                 return;
             }
         }
-    } catch(e) {
+    } catch (e) {
         if (btn) {
             btn.innerHTML = '<i class="fas fa-exclamation-circle"></i> Falha ao salvar. Tente novamente.';
             btn.disabled = false;
         }
         return;
     }
-    setTimeout(function() { window.location.href = 'licoes.html'; }, 500);
+    setTimeout(function () { window.location.href = 'licoes.html'; }, 500);
 }
 
 function verificarLicaoConcluida() {
@@ -522,7 +533,7 @@ function toggleMenu() {
     if (menu && btn) { var open = menu.classList.toggle('open'); btn.setAttribute('aria-expanded', open); }
 }
 
-document.addEventListener('click', function(e) {
+document.addEventListener('click', function (e) {
     var menu = document.getElementById('mobileMenu'), btn = document.querySelector('.navbar-hamburger');
     if (menu && btn && menu.classList.contains('open') && !menu.contains(e.target) && !btn.contains(e.target)) {
         menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
@@ -538,7 +549,7 @@ window.stopAllAudio = stopAllAudio; window.filterDemoPhrases = filterDemoPhrases
 window.renderDemoGrid = renderDemoGrid;
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         initExercise();
         verificarLicaoConcluida();
     });

@@ -291,6 +291,7 @@ var speechGeneration = 0;
 
 var sequenceTimer = null;
 
+// Interrompe qualquer áudio ou síntese em andamento e invalida callbacks antigos via speechGeneration
 function stopAllAudio() {
     speechGeneration++;
     if (sequenceTimer) {
@@ -323,6 +324,7 @@ var isIOS = (function() {
            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 })();
 
+// Toca um trecho de texto via Google TTS (velocidade 0.90) e cai no fallback nativo se for iOS ou falhar
 function playSegment(text, onEnd, gen) {
     if (!text || typeof text !== 'string') {
         if (onEnd) onEnd();
@@ -378,6 +380,7 @@ function playSegment(text, onEnd, gen) {
     }
 }
 
+// Fila de narração: toca cada trecho de segments em sequência com pausa entre eles, usando callback para encadear
 function speakSequence(segments, onEnd, pauseMs) {
     stopAllAudio();
     if (!segments) {
@@ -426,6 +429,7 @@ function speak(text, onEnd) {
     speakSequence([text], onEnd, 0);
 }
 
+// Fallback de voz usando SpeechSynthesis nativa do navegador (com ajuste síncrono para iOS)
 function speakNativo(text, onEnd, gen) {
     if (gen !== undefined && gen !== speechGeneration) return;
     if (!('speechSynthesis' in window)) {
@@ -556,6 +560,7 @@ function renderConsonantCards() {
 var cartilhaCurrentIndex = 0;
 var lastFocusedElementBeforeModal = null;
 
+// Abre o modal da cartilha ilustrada na consoante escolhida e inicia a narração
 function abrirCartilha(letter) {
     if (!letter) letter = consonantKeys[0];
     var idx = consonantKeys.indexOf(letter.toUpperCase());
@@ -784,6 +789,7 @@ function getOptionsFor(correct) {
     return shuffle(shuffle(others).slice(0, 4).concat([correct]));
 }
 
+// Sorteia 10 perguntas do banco de palavras, zera contadores e exibe a tela do exercício
 function initExercise() {
     questions = shuffle(wordBank.slice()).slice(0, TOTAL);
     currentIdx = 0;
@@ -856,6 +862,7 @@ function playHelpExercise() {
     });
 }
 
+// Valida a alternativa escolhida, atualiza acertos/erros, dá feedback em voz e libera o botão Próxima
 function checkAnswer(selected) {
     if (answered) return;
     answered = true;
@@ -913,6 +920,7 @@ function nextQuestion() {
     }
 }
 
+// Exibe o resumo final com acertos, lista de erros para revisão e salva o progresso
 function showCompletion() {
     var layout = document.getElementById('exerciseLayout');
     var comp = document.getElementById('completionScreen');

@@ -11,6 +11,7 @@ export function getProgressStorageKey(user) {
   return ANONYMOUS_PROGRESS_KEY;
 }
 
+// Lê e valida o objeto JSON de progresso no localStorage (retorna {} se estiver vazio ou corrompido)
 function parseProgress(storage, key) {
   try {
     const parsed = JSON.parse(storage?.getItem(key) || '{}');
@@ -31,6 +32,7 @@ function makeError(message) {
   return new Error(message);
 }
 
+// Extrai o timestamp mais recente do registro e decide se um dado local pendente deve prevalecer sobre o remoto
 function timestampOf(record) {
   const value = record?.updatedAt ?? record?.atualizado_em ?? record?.savedAt ?? record?.date;
   const timestamp = value ? Date.parse(value) : NaN;
@@ -44,6 +46,7 @@ function localPendingIsAtLeastAsRecent(localRecord, remoteRecord) {
   return localTimestamp === null || remoteTimestamp === null || localTimestamp >= remoteTimestamp;
 }
 
+// Garante que pontuação fique entre 0 e 100 e tentativas seja inteiro >= 1 antes de gravar no banco
 function normalizeScore(value) {
   const score = Number(value ?? 10);
   return Number.isFinite(score) ? Math.min(100, Math.max(0, score)) : 0;
@@ -54,6 +57,7 @@ function normalizeAttempts(value) {
   return Number.isFinite(attempts) ? Math.max(1, Math.floor(attempts)) : 1;
 }
 
+// Executa upsert na tabela public.progresso_licoes (chave única user_id + licao_id) e confirma o retorno
 async function upsertProgress(client, user, lessonId, record, now) {
   const score = normalizeScore(record?.score);
   const tentativas = normalizeAttempts(record?.tentativas);
@@ -92,6 +96,7 @@ export function createProgressStore({ getCurrentUser, getSupabase, storage, now 
     }
   }
 
+  // Salva primeiro no localStorage e, se houver usuário autenticado, tenta sincronizar com o Supabase
   async function saveLessonProgress(lessonId, data = {}) {
     if (!lessonId || typeof lessonId !== 'string') {
       return {
@@ -168,6 +173,7 @@ export function createProgressStore({ getCurrentUser, getSupabase, storage, now 
     };
   }
 
+  // Carrega o progresso do Supabase (quando autenticado), mescla pendências locais e reenvia o que faltou
   async function getLessonProgress() {
     const { user, error: userError } = await resolveUser();
     if (userError) {

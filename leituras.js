@@ -3,6 +3,11 @@
  * leituras.js
  */
 
+// ============================================================================
+// BANCO DE HISTÓRIAS CURTAS
+// Cada história tem título, emoji, linhas do texto, áudio completo, dica de resumo,
+// vocabulário com significado e uma pergunta de compreensão com 3 opções
+// ============================================================================
 var storyBank = [
     {
         title: 'O Café de Dona Maria',
@@ -202,46 +207,27 @@ var currentAudio = null, ptVoice = null;
 var speechGeneration = 0;
 var isGuidedReadingActive = false;
 
-function stopAllAudio() {
-    speechGeneration++;
-    if (currentAudio) {
-        try {
-            currentAudio.pause();
-            currentAudio.currentTime = 0;
-            currentAudio.src = '';
-            currentAudio.onended = null;
-            currentAudio.onerror = null;
-        } catch(e) {}
-        currentAudio = null;
-    }
-    if ('speechSynthesis' in window) {
-        try {
-            window.speechSynthesis.cancel();
-        } catch(e) {}
-    }
-    document.querySelectorAll('.speaking').forEach(function(el) {
-        el.classList.remove('speaking');
-    });
-    document.querySelectorAll('.story-line').forEach(function(el) {
-        el.classList.remove('highlight-line');
-    });
-}
+// ============================================================================
+// SISTEMA DE ÁUDIO DUPLO (GOOGLE TTS + WEB SPEECH API NATIVA)
+// Nota especial: textos > 200 caracteres vão direto para speakNativo pois a URL
+// do Google TTS trunca textos muito longos (histórias completas)
+// ============================================================================
 
 function loadVoices() {
     if (!('speechSynthesis' in window)) return;
     var v = window.speechSynthesis.getVoices();
     if (!v || v.length === 0) return;
     ptVoice =
-        v.find(function(x) { return x.lang === 'pt-BR'; }) ||
-        v.find(function(x) { return x.lang === 'pt_BR'; }) ||
-        v.find(function(x) { return x.lang.startsWith('pt'); }) || null;
+        v.find(function (x) { return x.lang === 'pt-BR'; }) ||
+        v.find(function (x) { return x.lang === 'pt_BR'; }) ||
+        v.find(function (x) { return x.lang.startsWith('pt'); }) || null;
 }
 if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
 
-var isIOS = (function() {
+var isIOS = (function () {
     if (typeof navigator === 'undefined') return false;
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 })();
 
 function speak(text, onEnd) {
@@ -278,27 +264,27 @@ function speak(text, onEnd) {
         var audio = new Audio();
         currentAudio = audio;
 
-        audio.onended = function() {
+        audio.onended = function () {
             if (currentGen !== speechGeneration) return;
-            document.querySelectorAll('.speaking').forEach(function(el) { el.classList.remove('speaking'); });
+            document.querySelectorAll('.speaking').forEach(function (el) { el.classList.remove('speaking'); });
             currentAudio = null;
             if (onEnd) onEnd();
         };
 
-        audio.onerror = function() {
+        audio.onerror = function () {
             triggerFallback();
         };
 
         audio.src = url;
         var p = audio.play();
         if (p !== undefined) {
-            p.then(function() {
+            p.then(function () {
                 // Áudio do Google iniciado com sucesso
-            }).catch(function() {
+            }).catch(function () {
                 triggerFallback();
             });
         }
-    } catch(e) {
+    } catch (e) {
         triggerFallback();
     }
 }
@@ -306,14 +292,14 @@ function speak(text, onEnd) {
 function speakNativo(text, onEnd, gen) {
     if (gen !== undefined && gen !== speechGeneration) return;
     if (!('speechSynthesis' in window)) {
-        document.querySelectorAll('.speaking').forEach(function(el) { el.classList.remove('speaking'); });
+        document.querySelectorAll('.speaking').forEach(function (el) { el.classList.remove('speaking'); });
         if (onEnd) onEnd();
         return;
     }
 
     try {
         window.speechSynthesis.cancel();
-    } catch(e) {}
+    } catch (e) { }
 
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'pt-BR';
@@ -324,9 +310,9 @@ function speakNativo(text, onEnd, gen) {
     if (!ptVoice) loadVoices();
     if (ptVoice) u.voice = ptVoice;
 
-    var cleanup = function() {
+    var cleanup = function () {
         if (gen !== undefined && gen !== speechGeneration) return;
-        document.querySelectorAll('.speaking').forEach(function(el) { el.classList.remove('speaking'); });
+        document.querySelectorAll('.speaking').forEach(function (el) { el.classList.remove('speaking'); });
         if (onEnd) onEnd();
     };
 
@@ -336,9 +322,9 @@ function speakNativo(text, onEnd, gen) {
     // No iOS, a chamada DEVE ser síncrona dentro do gesto do usuário.
     // No Windows/Chrome, o delay de 80ms evita bug de cancelamento imediato.
     if (isIOS) {
-        try { window.speechSynthesis.speak(u); } catch(e) { cleanup(); }
+        try { window.speechSynthesis.speak(u); } catch (e) { cleanup(); }
     } else {
-        setTimeout(function() {
+        setTimeout(function () {
             if (gen !== undefined && gen !== speechGeneration) return;
             try {
                 window.speechSynthesis.speak(u);
@@ -352,7 +338,7 @@ function speakNativo(text, onEnd, gen) {
 function playInstruction() {
     var btn = document.getElementById('btnInstruction');
     if (btn) btn.classList.add('speaking');
-    speak('Acompanhe a leitura de cada pequena história. Você pode ouvir a história completa, usar as ajudas e responder a pergunta.', function() {
+    speak('Acompanhe a leitura de cada pequena história. Você pode ouvir a história completa, usar as ajudas e responder a pergunta.', function () {
         if (btn) btn.classList.remove('speaking');
     });
 }
@@ -366,6 +352,17 @@ function shuffle(arr) {
     return a;
 }
 
+// ============================================================================
+// EXERCÍCIO DE COMPREENSÃO DE LEITURAS
+// initExercise: sorteia 5 histórias e reinicia contadores
+// loadStory: carrega a história atual, renderiza o cartão e a pergunta
+// renderStoryCard: monta HTML com texto clicável por linha, vocabulário e botões de ajuda
+// toggleStoryHint: exibe/oculta o resumo amigável da história e narra a dica
+// startGuidedReading: lê a história linha a linha com destaque visual de cada trecho
+// speakLine / speakVocabTip / playFullStory: narração de trechos específicos
+// checkReadingAnswer: valida a resposta de compreensão e dá feedback sonoro e visual
+// showCompletion: exibe resumo final e salva progresso
+// ============================================================================
 function initExercise() {
     stopAllAudio();
     stories = shuffle(storyBank.slice()).slice(0, TOTAL);
@@ -404,51 +401,51 @@ function renderStoryCard(s) {
     var card = document.getElementById('storyCard');
     if (!card) return;
 
-    var linesHtml = s.lines.map(function(line, idx) {
+    var linesHtml = s.lines.map(function (line, idx) {
         return '<p class="story-line" id="line_' + idx + '" onclick="speakLine(\'' + line.replace(/'/g, "\\'") + '\', this)" role="button" tabindex="0" aria-label="Ouvir linha: ' + line + '">' + line + '</p>';
     }).join('');
 
     var vocabHtml = '';
     if (s.vocabulary && s.vocabulary.length > 0) {
-        vocabHtml = 
+        vocabHtml =
             '<div class="vocab-section">' +
-                '<div class="vocab-title"><i class="fas fa-book-bookmark"></i> Palavras de Apoio (toque para ouvir o significado):</div>' +
-                '<div class="vocab-chips">' +
-                    s.vocabulary.map(function(item) {
-                        return '<button type="button" class="vocab-chip" onclick="speakVocabTip(\'' + item.word + '\', \'' + item.tip.replace(/'/g, "\\'") + '\')"><i class="fas fa-lightbulb" style="color:#F57F17;"></i> <strong>' + item.word + '</strong></button>';
-                    }).join('') +
-                '</div>' +
+            '<div class="vocab-title"><i class="fas fa-book-bookmark"></i> Palavras de Apoio (toque para ouvir o significado):</div>' +
+            '<div class="vocab-chips">' +
+            s.vocabulary.map(function (item) {
+                return '<button type="button" class="vocab-chip" onclick="speakVocabTip(\'' + item.word + '\', \'' + item.tip.replace(/'/g, "\\'") + '\')"><i class="fas fa-lightbulb" style="color:#F57F17;"></i> <strong>' + item.word + '</strong></button>';
+            }).join('') +
+            '</div>' +
             '</div>';
     }
 
-    card.innerHTML = 
+    card.innerHTML =
         '<div class="reading-aids-bar">' +
-            '<div class="reading-aids-title">' +
-                '<i class="fas fa-hands-helping"></i>' +
-                '<span>Ajudas de Leitura:</span>' +
-            '</div>' +
-            '<div class="reading-aids-buttons">' +
-                '<button type="button" class="btn-reading-aid" onclick="toggleStoryHint()"><i class="fas fa-info-circle"></i> Dica da História</button>' +
-                '<button type="button" class="btn-reading-aid" id="btnGuidedReading" onclick="startGuidedReading()"><i class="fas fa-forward-step"></i> Leitura Passo a Passo</button>' +
-            '</div>' +
+        '<div class="reading-aids-title">' +
+        '<i class="fas fa-hands-helping"></i>' +
+        '<span>Ajudas de Leitura:</span>' +
+        '</div>' +
+        '<div class="reading-aids-buttons">' +
+        '<button type="button" class="btn-reading-aid" onclick="toggleStoryHint()"><i class="fas fa-info-circle"></i> Dica da História</button>' +
+        '<button type="button" class="btn-reading-aid" id="btnGuidedReading" onclick="startGuidedReading()"><i class="fas fa-forward-step"></i> Leitura Passo a Passo</button>' +
+        '</div>' +
         '</div>' +
         '<div class="story-hint-box" id="storyHintBox">' +
-            '<i class="fas fa-lightbulb" style="font-size:1.4rem;color:#F57F17;margin-top:2px;"></i>' +
-            '<div>' +
-                '<strong>Resumo amigável:</strong> ' + (s.hint || 'Ouça a história com calma para responder a pergunta abaixo.') +
-            '</div>' +
+        '<i class="fas fa-lightbulb" style="font-size:1.4rem;color:#F57F17;margin-top:2px;"></i>' +
+        '<div>' +
+        '<strong>Resumo amigável:</strong> ' + (s.hint || 'Ouça a história com calma para responder a pergunta abaixo.') +
+        '</div>' +
         '</div>' +
         '<div class="story-header">' +
-            '<span class="story-emoji">' + s.emoji + '</span>' +
-            '<h2 class="story-title" id="storyTitle">' + s.title + '</h2>' +
+        '<span class="story-emoji">' + s.emoji + '</span>' +
+        '<h2 class="story-title" id="storyTitle">' + s.title + '</h2>' +
         '</div>' +
         '<div class="story-text" role="region" aria-label="Texto da história">' +
-            linesHtml +
+        linesHtml +
         '</div>' +
         '<div class="story-actions">' +
-            '<button class="btn-action" id="btnPlayFullStory" onclick="playFullStory()" aria-label="Ouvir a história completa">' +
-                '<i class="fas fa-volume-up"></i> Ouvir a história toda' +
-            '</button>' +
+        '<button class="btn-action" id="btnPlayFullStory" onclick="playFullStory()" aria-label="Ouvir a história completa">' +
+        '<i class="fas fa-volume-up"></i> Ouvir a história toda' +
+        '</button>' +
         '</div>' +
         vocabHtml;
 }
@@ -480,18 +477,18 @@ function startGuidedReading() {
     function readNext() {
         if (currentGen !== speechGeneration) return;
         if (lineIdx >= s.lines.length) {
-            document.querySelectorAll('.story-line').forEach(function(el) { el.classList.remove('highlight-line'); });
+            document.querySelectorAll('.story-line').forEach(function (el) { el.classList.remove('highlight-line'); });
             speak('Fim da leitura guiada! Agora responda a pergunta abaixo.');
             return;
         }
 
-        document.querySelectorAll('.story-line').forEach(function(el) { el.classList.remove('highlight-line'); });
+        document.querySelectorAll('.story-line').forEach(function (el) { el.classList.remove('highlight-line'); });
         var targetEl = document.getElementById('line_' + lineIdx);
         if (targetEl) targetEl.classList.add('highlight-line');
 
         var text = s.lines[lineIdx];
         lineIdx++;
-        speak(text, function() {
+        speak(text, function () {
             setTimeout(readNext, 600);
         });
     }
@@ -505,13 +502,13 @@ function renderQuestion(s) {
     if (qTitle) qTitle.textContent = s.question;
     if (optCont) {
         optCont.innerHTML = '';
-        s.options.forEach(function(opt, idx) {
+        s.options.forEach(function (opt, idx) {
             var btn = document.createElement('button');
             btn.className = 'btn-reading-opt';
             btn.textContent = opt;
             btn.setAttribute('data-idx', idx);
             btn.setAttribute('aria-label', 'Opção: ' + opt);
-            btn.onclick = function() { checkReadingAnswer(idx, btn); };
+            btn.onclick = function () { checkReadingAnswer(idx, btn); };
             optCont.appendChild(btn);
         });
     }
@@ -519,9 +516,9 @@ function renderQuestion(s) {
 
 function speakLine(text, el) {
     stopAllAudio();
-    document.querySelectorAll('.story-line').forEach(function(l) { l.classList.remove('highlight-line'); });
+    document.querySelectorAll('.story-line').forEach(function (l) { l.classList.remove('highlight-line'); });
     if (el) el.classList.add('highlight-line');
-    speak(text, function() {
+    speak(text, function () {
         if (el) el.classList.remove('highlight-line');
     });
 }
@@ -530,7 +527,7 @@ function playFullStory() {
     var s = stories[currentIdx];
     var btn = document.getElementById('btnPlayFullStory');
     if (btn) btn.classList.add('speaking');
-    speak(s.audioFull, function() {
+    speak(s.audioFull, function () {
         if (btn) btn.classList.remove('speaking');
     });
 }
@@ -546,7 +543,7 @@ function checkReadingAnswer(chosenIdx, btn) {
 
     var s = stories[currentIdx];
     var isCorrect = (chosenIdx === s.correct);
-    document.querySelectorAll('.btn-reading-opt').forEach(function(b) { b.disabled = true; });
+    document.querySelectorAll('.btn-reading-opt').forEach(function (b) { b.disabled = true; });
 
     btn.classList.add(isCorrect ? 'correct' : 'wrong');
     if (!isCorrect) {
@@ -568,7 +565,7 @@ function checkReadingAnswer(chosenIdx, btn) {
     }
 
     var isLast = currentIdx >= TOTAL - 1;
-    setTimeout(function() {
+    setTimeout(function () {
         if (fb && !fb.querySelector('.btn-next')) {
             var btnNext = document.createElement('button');
             btnNext.className = 'btn-next';
@@ -607,10 +604,15 @@ function showCompletion() {
     speak('Parabéns! Você concluiu as leituras. ' + msg);
 }
 
+// ============================================================================
+// PERSISTÊNCIA DE PROGRESSO
+// salvarProgresso: salva pontuação de 'leituras' via AprendIDosAuth (Supabase + localStorage)
+// salvarEVerOutras: botão da tela final — salva e redireciona para licoes.html
+// ============================================================================
 function salvarProgresso() {
     var data = { completed: true, score: hits, total: TOTAL, misses: misses, savedAt: new Date().toISOString() };
     if (window.AprendIDosAuth && window.AprendIDosAuth.saveLessonProgress) {
-        try { return window.AprendIDosAuth.saveLessonProgress('leituras', data); } catch(e) {}
+        try { return window.AprendIDosAuth.saveLessonProgress('leituras', data); } catch (e) { }
     }
     return Promise.resolve({ status: 'failed', success: false, localSaved: false, synced: false });
 }
@@ -634,14 +636,14 @@ async function salvarEVerOutras(event) {
                 return;
             }
         }
-    } catch(e) {
+    } catch (e) {
         if (btn) {
             btn.innerHTML = '<i class="fas fa-exclamation-circle"></i> Falha ao salvar. Tente novamente.';
             btn.disabled = false;
         }
         return;
     }
-    setTimeout(function() { window.location.href = 'licoes.html'; }, 500);
+    setTimeout(function () { window.location.href = 'licoes.html'; }, 500);
 }
 
 function verificarLicaoConcluida() {
@@ -659,7 +661,7 @@ function toggleMenu() {
     if (menu && btn) { var open = menu.classList.toggle('open'); btn.setAttribute('aria-expanded', open); }
 }
 
-document.addEventListener('click', function(e) {
+document.addEventListener('click', function (e) {
     var menu = document.getElementById('mobileMenu'), btn = document.querySelector('.navbar-hamburger');
     if (menu && btn && menu.classList.contains('open') && !menu.contains(e.target) && !btn.contains(e.target)) {
         menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
@@ -675,7 +677,7 @@ window.speakVocabTip = speakVocabTip; window.startGuidedReading = startGuidedRea
 window.stopAllAudio = stopAllAudio;
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         initExercise();
         verificarLicaoConcluida();
     });

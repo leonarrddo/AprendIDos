@@ -20,7 +20,12 @@ let _currentCertData = null;
 let _activeUtterance = null;
 let _isSpeaking = false;
 
-/* ===== CONTROLE DE ÁUDIO SIMPLIFICADO (SÍNTESE NATIVA) ===== */
+/* ===== CONTROLE DE ÁUDIO DO CERTIFICADO =====
+ * updateAudioUI: atualiza o botão e label de "Ouvir Certificado" conforme estado de reprodução
+ * stopAudio: cancela a síntese de voz ativa e reseta a UI
+ * choosePreferredVoice: seleciona a melhor voz pt-BR disponível (Microsoft > Google > padrão)
+ * speakText: inicia a leitura em voz alta do texto — um toque durante a fala interrompe
+ ===== */
 function updateAudioUI(isSpeaking, btnElement = null, labelElement = null) {
   _isSpeaking = isSpeaking;
   const btn = btnElement || document.getElementById('btnOuvirCert');
@@ -122,7 +127,14 @@ function speakText(text, btnElement = null, labelElement = null) {
   synthesis.speak(utter);
 }
 
-/* ===== CARREGAMENTO E RENDERIZAÇÃO DO CERTIFICADO ===== */
+/* ===== CARREGAMENTO E RENDERIZAÇÃO DO CERTIFICADO =====
+ * loadCertificate: busca usuário e progresso, verifica elegibilidade e
+ *   renderiza a seção correta (certificado emitido ou lista de pendências)
+ * renderEligibleCertificate: preenche nome, data, código de autenticidade
+ *   e badge de sincronização; persiste os dados no localStorage
+ * renderIncompleteCertificate: exibe contador de lições e lista cada atividade
+ *   como "concluída" (ícone verde) ou "pendente" (ícone cinza)
+ ===== */
 async function loadCertificate() {
   const loadingEl = document.getElementById('certLoading');
   const eligibleEl = document.getElementById('certEligibleSection');
@@ -234,7 +246,12 @@ function renderIncompleteCertificate(status, progress) {
   }
 }
 
-/* ===== AÇÕES DO USUÁRIO ===== */
+/* ===== AÇÕES DO USUÁRIO =====
+ * ouvirCertificado: lê o texto completo do certificado em voz alta via síntese
+ * ouvirMensagemIncompleta: narra a mensagem de encorajamento com o progresso atual
+ * abrirModalNome / fecharModalNome: exibe/oculta o modal de edição do nome impresso
+ * salvarNomeCustom: salva o nome personalizado no localStorage e atualiza a exibição
+ ===== */
 window.ouvirCertificado = function(btn) {
   const name = document.getElementById('certStudentName')?.textContent || 'Aprendiz';
   const date = document.getElementById('certDateDisplay')?.textContent || '';

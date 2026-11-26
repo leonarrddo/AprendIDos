@@ -1,8 +1,10 @@
+// [Revisão] Exibe o banner de "treino já concluído" nas atividades com base no progresso salvo no localStorage
 (function (global) {
   'use strict';
 
   var FALLBACK_MESSAGE = 'Você já concluiu este treino anteriormente. Pratique novamente para manter seu aprendizado!';
 
+  // Valida e converte contadores numéricos (acertos/total) vindos do armazenamento local
   function readCount(value) {
     if (typeof value === 'string' && value.trim() === '') return null;
     if (typeof value !== 'number' && typeof value !== 'string') return null;
@@ -10,6 +12,7 @@
     return Number.isSafeInteger(count) && count >= 0 ? count : null;
   }
 
+  // Lê o primeiro campo existente na lista de nomes possíveis (compatibilidade entre versões)
   function getValue(record, names) {
     for (var i = 0; i < names.length; i++) {
       if (Object.prototype.hasOwnProperty.call(record, names[i])) return record[names[i]];
@@ -17,6 +20,7 @@
     return undefined;
   }
 
+  // Monta a mensagem do banner de revisão usando acertos/total ou a mensagem padrão
   function format(record) {
     if (!record || record.completed !== true) return null;
 
@@ -28,6 +32,7 @@
     return FALLBACK_MESSAGE;
   }
 
+  // Recupera do localStorage o mapa de progresso do usuário atual (real, demo ou anônimo)
   function getCurrentProgress() {
     try {
       var user = null;
@@ -45,6 +50,7 @@
     }
   }
 
+  // Atualiza os elementos #reviewBanner e #reviewBannerText da página caso a lição já tenha sido concluída
   function render(lessonId) {
     var banner = global.document.getElementById('reviewBanner');
     var bannerText = global.document.getElementById('reviewBannerText');

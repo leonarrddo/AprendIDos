@@ -3,6 +3,10 @@
  * escrita.js
  */
 
+// ============================================================================
+// BANCO DE PALAVRAS DO EXERCÍCIO DE ESCRITA
+// Cada palavra tem uma dica descritiva (exibida na tela) e o texto de áudio
+// ============================================================================
 var wordBank = [
     { word: 'BOLA', hint: 'Brinquedo redondo que rola', audio: 'Bola' },
     { word: 'CASA', hint: 'Lugar onde a gente mora', audio: 'Casa' },
@@ -47,6 +51,9 @@ var resizeDebounceTimer = null;
 
 // ============================================================
 // MOTOR DE VOZ (ANTI-ECO & ANTI-REPETIÇÃO)
+// stopAllAudio: interrompe áudio e síntese nativa em andamento
+// speak: Google TTS com fallback para voz nativa — síncrono no iOS
+// speakNativo: Web Speech API em pt-BR, calmo (rate 0.82) para o idoso
 // ============================================================
 function loadVoices() {
     if (!('speechSynthesis' in window)) return;
@@ -210,6 +217,9 @@ function speakCurrentEvaluation() {
 
 // ============================================================
 // INICIALIZAÇÃO DO EXERCÍCIO
+// shuffle: embaralha o banco de palavras para cada nova sessão
+// initExercise: sorteia 6 palavras, zera placar e inicia canvas
+// loadWord: carrega a palavra atual, reseta traços e fala a dica de áudio
 // ============================================================
 function shuffle(arr) {
     var a = arr.slice();
@@ -282,6 +292,13 @@ function loadWord() {
 
 // ============================================================
 // QUADRO DE ESCRITA (CANVAS TOUCH & POINTER EVENTS)
+// initWritingCanvas: obtém o canvas e configura resolução, eventos e listener de resize
+// setupCanvasResolution: ajusta largura/altura em px físicos (DPR) reescalando traços existentes
+// handleCanvasResize: debounce de redimensionamento para manter traços proporcionais
+// attachCanvasEvents: captura pointerdown/move/up para desenhar traços suaves e finos
+// getCanvasCoordinates: converte coordenadas do evento para o espaço lógico do canvas
+// clearWritingCanvas: apaga todos os traços e reseta o estado de avaliação
+// toggleWordGuide: oculta/exibe a palavra guia pontilhada no fundo do canvas
 // ============================================================
 function initWritingCanvas() {
     writingCanvas = document.getElementById('writingCanvas');
@@ -478,6 +495,12 @@ function clearWritingCanvas() {
 
 // ============================================================
 // DESENHO DAS PAUTAS E GUIAS DE CALIGRAFIA
+// getCanvasLayout: calcula fonte e posição das letras ajustadas à largura do canvas
+// getLetterMetrics: retorna posição x1/x2 e baseline de cada letra para avaliação
+// drawBackgroundGuides: desenha linhas de topo, meio e base (estilo caderno) e
+//   a palavra pontilhada/transparente no fundo, com cartões coloridos por letra
+// redrawWritingCanvas / renderLetterTracker: redesenha o canvas e atualiza o
+//   rastreador visual de letras avaliadas (estrelas e cores por letra)
 // ============================================================
 function getCanvasLayout(width, text) {
     var maxW = Math.max(260, width - 60);
@@ -660,6 +683,12 @@ function redrawWritingCanvas() {
 
 // ============================================================
 // RASTREADOR DE LETRAS & AVALIAÇÃO EM TEMPO REAL
+// renderLetterTracker: exibe um botão por letra da palavra com cor indicando
+//   cobertura (cinza = não traçada, amarelo = parcial, verde = boa cobertura)
+// updateEvaluationUI: atualiza barra de progresso, estrelas e mensagem de feedback
+// evaluateWriting: avalia automaticamente a cobertura de cada letra pelos traços do usuário
+//   usando letter-paths.js (evaluateLetter) ou fallback interno (evaluateLetterFallback)
+// ensureNextWordButton: exibe o botão "Próxima palavra" após avaliação aprovada
 // ============================================================
 function renderLetterTracker() {
     var tracker = document.getElementById('writingLettersTracker');
@@ -965,6 +994,9 @@ function evaluateLetterFallback(m, allStrokes) {
 
 // ============================================================
 // NAVEGAÇÃO & TRANSIÇÃO DE PALAVRAS
+// nextWord: avança para a próxima palavra ou chama showCompletion ao final
+// showCompletion: exibe tela de resumo final com acertos, erros e mensagem
+// restartExercise: reinicia o exercício do começo com novas palavras sorteadas
 // ============================================================
 function nextWord() {
     stopAllAudio();
@@ -1002,6 +1034,8 @@ function restartExercise() {
 
 // ============================================================
 // SALVAMENTO DE PROGRESSO (LOCALSTORAGE & SUPABASE)
+// salvarProgresso: salva pontuação de 'escrita' via AprendIDosAuth
+// salvarEVerOutras: botão da tela final — salva e redireciona para licoes.html
 // ============================================================
 function salvarProgresso() {
     var data = { completed: true, score: hits, total: TOTAL, misses: misses, savedAt: new Date().toISOString() };

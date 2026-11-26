@@ -6,6 +6,11 @@
  * do certificado de conclusão da jornada educacional do AprendIDos.
  */
 
+// ============================================================================
+// LIÇÕES OBRIGATÓRIAS PARA O CERTIFICADO
+// MANDATORY_LESSON_KEYS: chaves das 9 lições que devem ser concluídas
+// MANDATORY_LESSON_TITLES: títulos amigáveis de cada lição (exibidos na tela)
+// ============================================================================
 export const MANDATORY_LESSON_KEYS = [
   'letras',
   'vogais',

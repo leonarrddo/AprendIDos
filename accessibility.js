@@ -1,6 +1,8 @@
+// [Acessibilidade] Painel flutuante com ajustes visuais, leitor de tela e comandos de voz
 (function () {
   'use strict';
 
+  // Chaves de armazenamento e opções válidas para cada recurso de acessibilidade
   const STORAGE_KEY = 'aprendidos_accessibility';
   const COLOR_FILTERS = ['none', 'grayscale', 'sepia', 'invert'];
   const FONT_FAMILIES = ['system', 'verdana', 'arial', 'georgia'];
@@ -25,6 +27,7 @@
   const ALIGNMENTS = ['start', 'center', 'end', 'justify'];
   const ALIGNMENT_LABELS = { start: 'Padrão', center: 'Centralizado', end: 'À direita', justify: 'Justificado' };
 
+  // Lê e sanitiza as preferências salvas no localStorage, aplicando padrões seguros se algo estiver inválido
   function readPreferences() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -57,6 +60,7 @@
   let panel, toggle, status, ruler, speechActive = false, recognition = null, voiceActive = false;
   let isApplyingFont = false;
 
+  // Registra mensagem na região aria-live para leitores de tela e salva preferências no localStorage
   function announce(message) {
     if (status) status.textContent = message;
   }
@@ -69,6 +73,7 @@
     }
   }
 
+  // Mapeia os elementos de texto da página (ignorando o próprio painel e VLibras) e aplica escala/fonte sem perder o estilo original
   function shouldScale(element) {
     if (!(element instanceof HTMLElement) || element.closest('#aprendidos-a11y-panel, #aprendidos-a11y-toggle, #aprendidos-a11y-status, [vw], [vw-access-button], .vw-access-button')) return false;
     if (element.matches('script, style, link, meta, svg, path, canvas, audio, video, iframe, br, hr')) return false;
@@ -125,6 +130,7 @@
     isApplyingFont = false;
   }
 
+  // Aplica filtros de cor (cinza, sépia, inversão, saturação) apenas no conteúdo principal, preservando elementos fixos
   function activeContentFilters() {
     const filters = [];
     if (prefs.colorFilter === 'grayscale') filters.push('grayscale(1)');
@@ -168,6 +174,7 @@
     });
   }
 
+  // Sincroniza o estado visual e os atributos ARIA dos cartões do painel com as preferências atuais
   function updateCardState(name, active, value) {
     const card = panel.querySelector(`[data-card="${name}"]`);
     if (!card) return;
@@ -207,6 +214,7 @@
     voiceButton.querySelector('.a11y-control-label').textContent = voiceActive ? 'Parar comandos' : 'Iniciar comandos';
   }
 
+  // Aplica no <body> e nos elementos da página todas as classes e variáveis CSS de acessibilidade ativas
   function applyPreferences() {
     document.body.classList.toggle('a11y-high-contrast', prefs.contrast);
     document.body.classList.toggle('a11y-text-spacing', prefs.textSpacing > 0);
@@ -231,6 +239,7 @@
     updateCardStates();
   }
 
+  // Constrói o botão flutuante, o painel de acessibilidade, a régua de leitura e observa novos elementos no DOM
   function makeCard(name, icon, title, controls, state = 'Padrão', description = '') {
     return `<article class="a11y-card" data-card="${name}"><div class="a11y-card-heading"><span class="a11y-card-icon" aria-hidden="true">${icon}</span><span class="a11y-card-state" data-card-state>${state}</span></div><h3>${title}</h3>${description ? `<p class="a11y-card-description">${description}</p>` : ''}<div class="a11y-card-controls">${controls}</div></article>`;
   }
@@ -335,6 +344,7 @@
     applyPreferences();
   }
 
+  // Gerencia navegação por teclado no painel (ESC fecha, Tab mantém foco preso no modal, setas movem a régua)
   function handlePanelKeys(event) {
     if (event.key === 'Escape' && !panel.hidden) { setOpen(false, true); return; }
     if (event.key === 'Tab' && !panel.hidden) {
@@ -372,6 +382,7 @@
     if (message) announce(message);
   }
 
+  // Executa a ação clicada/selecionada no painel, salva no localStorage e anuncia a mudança por voz/ARIA
   function handleAction(action, control) {
     const before = JSON.stringify(prefs);
     if (action === 'font-increase') prefs.fontScale = Math.min(1.5, Math.round((prefs.fontScale + .1) * 10) / 10);
@@ -425,6 +436,7 @@
     return messages[action];
   }
 
+  // Extrai o texto principal da página (ou texto selecionado) e lê em voz alta usando Web Speech API
   function pageTextToRead() {
     const selection = window.getSelection()?.toString().trim();
     if (selection) return selection;
@@ -471,6 +483,7 @@
     if (notify) announce('Leitura interrompida.');
   }
 
+  // Ativa o reconhecimento de voz (SpeechRecognition) e traduz comandos falados em ações do painel
   function toggleVoiceCommands() {
     if (voiceActive && recognition) { recognition.stop(); return; }
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;

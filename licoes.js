@@ -204,6 +204,7 @@ const LESSON_KEYS = [
   'escrita'      // 8: Escrita
 ];
 
+// Busca o progresso do usuário no Supabase (via AprendIDosAuth) ou faz fallback para o localStorage
 async function getLessonProgress() {
   // 1. Consulta a nuvem e recebe os dados locais identificados como locais quando não sincronizados.
   if (typeof window !== 'undefined' && window.AprendIDosAuth && window.AprendIDosAuth.getLessonProgress) {
@@ -262,6 +263,7 @@ async function getLessonProgress() {
   return { status: 'empty', source: 'local', synced: false, progress: {}, localOnlyCount: 0, error: null };
 }
 
+// Salva a conclusão de uma lição específica no Supabase e no cache local
 async function saveSingleLessonProgress(key, data = { completed: true, score: 10, total: 10 }) {
   if (!key) return;
   try {
@@ -390,6 +392,7 @@ async function loadUserProgress() {
   updateProgress();
 }
 
+// Atualiza os cards de atividades na tela entre estado "Iniciar" e "Concluída / Só neste aparelho"
 function resetCardToStart(card) {
   if (!card) return;
   card.dataset.completed = 'false';

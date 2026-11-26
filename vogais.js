@@ -697,6 +697,7 @@ if ('speechSynthesis' in window) {
 
 var sequenceTimer = null;
 
+// Interrompe qualquer áudio ou síntese em andamento e invalida callbacks antigos via speechGeneration
 function stopAllAudio() {
     speechGeneration++;
     if (sequenceTimer) {
@@ -729,6 +730,7 @@ var isIOS = (function() {
            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 })();
 
+// Toca um trecho de texto via Google TTS (velocidade 0.90) e cai no fallback nativo se for iOS ou falhar
 function playSegment(text, onEnd, gen) {
     if (!text || typeof text !== 'string') {
         if (onEnd) onEnd();
@@ -784,6 +786,7 @@ function playSegment(text, onEnd, gen) {
     }
 }
 
+// Fila de narração: toca cada trecho de segments em sequência com pausa entre eles, usando callback para encadear
 function speakSequence(segments, onEnd, pauseMs) {
     stopAllAudio();
     if (!segments) {
@@ -895,6 +898,7 @@ function highlightFirstVowel(word) {
 // ============================================================================
 // CICLO DE EXERCÍCIOS
 // ============================================================================
+// Sorteia 10 palavras do banco, zera contadores e exibe a tela do exercício
 function initExercise() {
     questions = shuffle(wordBank.slice()).slice(0, TOTAL);
     currentIdx = 0;
@@ -917,6 +921,7 @@ function initExercise() {
     loadQuestion();
 }
 
+// Exibe a palavra atual com a primeira vogal destacada e atualiza a barra de progresso
 function loadQuestion() {
     answered = false;
     if (!questions[currentIdx]) return;
@@ -959,6 +964,7 @@ function playHelpExercise() {
     });
 }
 
+// Valida a vogal escolhida, atualiza acertos/erros, dá feedback em voz e libera o botão Próxima
 function checkAnswer(selected) {
     if (answered) return;
     answered = true;
@@ -1031,6 +1037,7 @@ function showFeedback(type, msg) {
     }
 }
 
+// Exibe a tela final com pontuação, lista de erros para revisão e salva o progresso
 export function showCompletion() {
     var exCard = document.getElementById('exerciseCard');
     var compScreen = document.getElementById('completionScreen');
@@ -1080,6 +1087,7 @@ export function showCompletion() {
 // ============================================================================
 // PERSISTÊNCIA DE PROGRESSO (LocalStorage + Supabase / AprendIDosAuth)
 // ============================================================================
+// Salva o progresso da lição 'vogais' no Supabase e no localStorage via AprendIDosAuth
 function salvarProgressoVogais() {
     var progData = {
         completed: true,
@@ -1146,6 +1154,7 @@ function restartExercise() {
 // ============================================================================
 // CONTROLES DE INTERFACE E ACESSIBILIDADE
 // ============================================================================
+// Narra a vogal e a palavra-exemplo do cartão clicado (ex: "Vogal A. A de Avião.")
 function speakVowel(key) {
     var data = vowelData[key];
     if (!data) return;

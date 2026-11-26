@@ -1,3 +1,4 @@
+// [Exclusão de dados Meta] Mapeia os códigos de status retornados pela API para mensagens legíveis em português
 const statusMessages = {
   received: 'Solicitação recebida. Ela aguarda a conferência da identidade da conta e da autorização antes de qualquer exclusão.',
   in_review: 'Solicitação em análise. A identidade e os dados associados estão sendo conferidos.',
@@ -5,6 +6,7 @@ const statusMessages = {
   action_required: 'A solicitação precisa de uma verificação adicional antes de poder continuar.'
 };
 
+// Lê o código ?code= da URL e consulta o endpoint /api/facebook-data-deletion-status para exibir o andamento
 const statusElement = document.getElementById('statusSolicitacao');
 const codeElement = document.getElementById('codigoConfirmacao');
 const confirmationCode = new URLSearchParams(window.location.search).get('code');

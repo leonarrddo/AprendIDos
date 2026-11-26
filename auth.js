@@ -392,6 +392,7 @@ export async function signOut(redirectPath = 'login.html') {
   }
 }
 
+// Adaptador de localStorage passado ao progress-store para isolar acesso ao armazenamento do navegador
 const progressStorage = {
   getItem(key) {
     if (typeof localStorage === 'undefined') return null;
@@ -407,6 +408,7 @@ const progressStorage = {
   }
 };
 
+// Instância do gerenciador de progresso que combina localStorage e tabela progresso_licoes do Supabase
 const progressStore = createProgressStore({
   getCurrentUser,
   getSupabase,

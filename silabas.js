@@ -3,29 +3,33 @@
  * silabas.js
  */
 
+// ============================================================================
+// BANCO DE PALAVRAS PARA O EXERCÍCIO DE SÍLABAS
+// Cada item tem a palavra, suas duas sílabas e distratores para compor as opções erradas
+// ============================================================================
 var wordBank = [
-    { word: 'BOLO',  syl1: 'BO', syl2: 'LO',  distractors: ['BA','LA','BO','LO','BE','LU'] },
-    { word: 'CAFÉ',  syl1: 'CA', syl2: 'FE',  distractors: ['CO','FI','CA','FE','CE','FU'] },
-    { word: 'CASA',  syl1: 'CA', syl2: 'SA',  distractors: ['CO','SI','CA','SA','CE','SU'] },
-    { word: 'DATA',  syl1: 'DA', syl2: 'TA',  distractors: ['DI','TO','DA','TA','DO','TU'] },
-    { word: 'FOTO',  syl1: 'FO', syl2: 'TO',  distractors: ['FA','TA','FO','TO','FI','TU'] },
-    { word: 'GOTA',  syl1: 'GO', syl2: 'TA',  distractors: ['GA','TI','GO','TA','GU','TE'] },
-    { word: 'LATA',  syl1: 'LA', syl2: 'TA',  distractors: ['LO','TE','LA','TA','LU','TI'] },
-    { word: 'NETO',  syl1: 'NE', syl2: 'TO',  distractors: ['NA','TA','NE','TO','NO','TU'] },
-    { word: 'PAGO',  syl1: 'PA', syl2: 'GO',  distractors: ['PO','GA','PA','GO','PE','GU'] },
-    { word: 'ROTA',  syl1: 'RO', syl2: 'TA',  distractors: ['RA','TI','RO','TA','RU','TE'] },
-    { word: 'SALA',  syl1: 'SA', syl2: 'LA',  distractors: ['SO','LE','SA','LA','SI','LO'] },
-    { word: 'SOPA',  syl1: 'SO', syl2: 'PA',  distractors: ['SA','PE','SO','PA','SE','PU'] },
-    { word: 'TELA',  syl1: 'TE', syl2: 'LA',  distractors: ['TA','LO','TE','LA','TI','LU'] },
-    { word: 'VELA',  syl1: 'VE', syl2: 'LA',  distractors: ['VA','LO','VE','LA','VI','LI'] },
-    { word: 'VIDA',  syl1: 'VI', syl2: 'DA',  distractors: ['VA','DO','VI','DA','VO','DE'] },
-    { word: 'ZERO',  syl1: 'ZE', syl2: 'RO',  distractors: ['ZA','RA','ZE','RO','ZO','RU'] },
-    { word: 'DEDO',  syl1: 'DE', syl2: 'DO',  distractors: ['DA','DI','DE','DO','DU','DE'] },
-    { word: 'LOJA',  syl1: 'LO', syl2: 'JA',  distractors: ['LA','JI','LO','JA','LU','JE'] },
-    { word: 'NOME',  syl1: 'NO', syl2: 'ME',  distractors: ['NA','MA','NO','ME','NU','MI'] },
-    { word: 'VOTO',  syl1: 'VO', syl2: 'TO',  distractors: ['VA','TA','VO','TO','VI','TU'] },
-    { word: 'MAPA',  syl1: 'MA', syl2: 'PA',  distractors: ['MI','PE','MA','PA','MO','PU'] },
-    { word: 'SUCO',  syl1: 'SU', syl2: 'CO',  distractors: ['SA','CA','SU','CO','SO','CI'] }
+    { word: 'BOLO', syl1: 'BO', syl2: 'LO', distractors: ['BA', 'LA', 'BO', 'LO', 'BE', 'LU'] },
+    { word: 'CAFÉ', syl1: 'CA', syl2: 'FE', distractors: ['CO', 'FI', 'CA', 'FE', 'CE', 'FU'] },
+    { word: 'CASA', syl1: 'CA', syl2: 'SA', distractors: ['CO', 'SI', 'CA', 'SA', 'CE', 'SU'] },
+    { word: 'DATA', syl1: 'DA', syl2: 'TA', distractors: ['DI', 'TO', 'DA', 'TA', 'DO', 'TU'] },
+    { word: 'FOTO', syl1: 'FO', syl2: 'TO', distractors: ['FA', 'TA', 'FO', 'TO', 'FI', 'TU'] },
+    { word: 'GOTA', syl1: 'GO', syl2: 'TA', distractors: ['GA', 'TI', 'GO', 'TA', 'GU', 'TE'] },
+    { word: 'LATA', syl1: 'LA', syl2: 'TA', distractors: ['LO', 'TE', 'LA', 'TA', 'LU', 'TI'] },
+    { word: 'NETO', syl1: 'NE', syl2: 'TO', distractors: ['NA', 'TA', 'NE', 'TO', 'NO', 'TU'] },
+    { word: 'PAGO', syl1: 'PA', syl2: 'GO', distractors: ['PO', 'GA', 'PA', 'GO', 'PE', 'GU'] },
+    { word: 'ROTA', syl1: 'RO', syl2: 'TA', distractors: ['RA', 'TI', 'RO', 'TA', 'RU', 'TE'] },
+    { word: 'SALA', syl1: 'SA', syl2: 'LA', distractors: ['SO', 'LE', 'SA', 'LA', 'SI', 'LO'] },
+    { word: 'SOPA', syl1: 'SO', syl2: 'PA', distractors: ['SA', 'PE', 'SO', 'PA', 'SE', 'PU'] },
+    { word: 'TELA', syl1: 'TE', syl2: 'LA', distractors: ['TA', 'LO', 'TE', 'LA', 'TI', 'LU'] },
+    { word: 'VELA', syl1: 'VE', syl2: 'LA', distractors: ['VA', 'LO', 'VE', 'LA', 'VI', 'LI'] },
+    { word: 'VIDA', syl1: 'VI', syl2: 'DA', distractors: ['VA', 'DO', 'VI', 'DA', 'VO', 'DE'] },
+    { word: 'ZERO', syl1: 'ZE', syl2: 'RO', distractors: ['ZA', 'RA', 'ZE', 'RO', 'ZO', 'RU'] },
+    { word: 'DEDO', syl1: 'DE', syl2: 'DO', distractors: ['DA', 'DI', 'DE', 'DO', 'DU', 'DE'] },
+    { word: 'LOJA', syl1: 'LO', syl2: 'JA', distractors: ['LA', 'JI', 'LO', 'JA', 'LU', 'JE'] },
+    { word: 'NOME', syl1: 'NO', syl2: 'ME', distractors: ['NA', 'MA', 'NO', 'ME', 'NU', 'MI'] },
+    { word: 'VOTO', syl1: 'VO', syl2: 'TO', distractors: ['VA', 'TA', 'VO', 'TO', 'VI', 'TU'] },
+    { word: 'MAPA', syl1: 'MA', syl2: 'PA', distractors: ['MI', 'PE', 'MA', 'PA', 'MO', 'PU'] },
+    { word: 'SUCO', syl1: 'SU', syl2: 'CO', distractors: ['SA', 'CA', 'SU', 'CO', 'SO', 'CI'] }
 ];
 
 var TOTAL = 10;
@@ -33,43 +37,28 @@ var questions = [], currentIdx = 0, hits = 0, misses = 0, answered = false, erro
 var currentAudio = null, ptVoice = null;
 var speechGeneration = 0;
 
-function stopAllAudio() {
-    speechGeneration++;
-    if (currentAudio) {
-        try {
-            currentAudio.pause();
-            currentAudio.currentTime = 0;
-            currentAudio.src = '';
-            currentAudio.onended = null;
-            currentAudio.onerror = null;
-        } catch(e) {}
-        currentAudio = null;
-    }
-    if ('speechSynthesis' in window) {
-        try {
-            window.speechSynthesis.cancel();
-        } catch(e) {}
-    }
-    document.querySelectorAll('.speaking').forEach(function(el) {
-        el.classList.remove('speaking');
-    });
-}
+// ============================================================================
+// SISTEMA DE ÁUDIO DUPLO (GOOGLE TTS + WEB SPEECH API NATIVA)
+// stopAllAudio: interrompe qualquer reprodução em andamento
+// speak: Google TTS com fallback para voz nativa — disparo síncrono no iOS
+// speakNativo: Web Speech API em pt-BR, calmo (rate 0.82) para o idoso
+// ============================================================================
 
 function loadVoices() {
     if (!('speechSynthesis' in window)) return;
     var v = window.speechSynthesis.getVoices();
     if (!v || v.length === 0) return;
     ptVoice =
-        v.find(function(x) { return x.lang === 'pt-BR'; }) ||
-        v.find(function(x) { return x.lang === 'pt_BR'; }) ||
-        v.find(function(x) { return x.lang.startsWith('pt'); }) || null;
+        v.find(function (x) { return x.lang === 'pt-BR'; }) ||
+        v.find(function (x) { return x.lang === 'pt_BR'; }) ||
+        v.find(function (x) { return x.lang.startsWith('pt'); }) || null;
 }
 if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
 
-var isIOS = (function() {
+var isIOS = (function () {
     if (typeof navigator === 'undefined') return false;
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 })();
 
 function speak(text, onEnd) {
@@ -104,27 +93,27 @@ function speak(text, onEnd) {
             audio.preservesPitch = true;
         }
 
-        audio.onended = function() {
+        audio.onended = function () {
             if (currentGen !== speechGeneration) return;
-            document.querySelectorAll('.speaking').forEach(function(el) { el.classList.remove('speaking'); });
+            document.querySelectorAll('.speaking').forEach(function (el) { el.classList.remove('speaking'); });
             currentAudio = null;
             if (onEnd) onEnd();
         };
 
-        audio.onerror = function() {
+        audio.onerror = function () {
             triggerFallback();
         };
 
         audio.src = url;
         var p = audio.play();
         if (p !== undefined) {
-            p.then(function() {
+            p.then(function () {
                 // Áudio do Google iniciado com sucesso
-            }).catch(function() {
+            }).catch(function () {
                 triggerFallback();
             });
         }
-    } catch(e) {
+    } catch (e) {
         triggerFallback();
     }
 }
@@ -132,14 +121,14 @@ function speak(text, onEnd) {
 function speakNativo(text, onEnd, gen) {
     if (gen !== undefined && gen !== speechGeneration) return;
     if (!('speechSynthesis' in window)) {
-        document.querySelectorAll('.speaking').forEach(function(el) { el.classList.remove('speaking'); });
+        document.querySelectorAll('.speaking').forEach(function (el) { el.classList.remove('speaking'); });
         if (onEnd) onEnd();
         return;
     }
 
     try {
         window.speechSynthesis.cancel();
-    } catch (e) {}
+    } catch (e) { }
 
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'pt-BR';
@@ -150,9 +139,9 @@ function speakNativo(text, onEnd, gen) {
     if (!ptVoice) loadVoices();
     if (ptVoice) u.voice = ptVoice;
 
-    var cleanup = function() {
+    var cleanup = function () {
         if (gen !== undefined && gen !== speechGeneration) return;
-        document.querySelectorAll('.speaking').forEach(function(el) { el.classList.remove('speaking'); });
+        document.querySelectorAll('.speaking').forEach(function (el) { el.classList.remove('speaking'); });
         if (onEnd) onEnd();
     };
 
@@ -162,9 +151,9 @@ function speakNativo(text, onEnd, gen) {
     // No iOS, a chamada DEVE ser síncrona dentro do gesto do usuário.
     // No Windows/Chrome, o delay de 80ms evita bug de cancelamento imediato.
     if (isIOS) {
-        try { window.speechSynthesis.speak(u); } catch(e) { cleanup(); }
+        try { window.speechSynthesis.speak(u); } catch (e) { cleanup(); }
     } else {
-        setTimeout(function() {
+        setTimeout(function () {
             if (gen !== undefined && gen !== speechGeneration) return;
             try {
                 window.speechSynthesis.speak(u);
@@ -178,14 +167,14 @@ function speakNativo(text, onEnd, gen) {
 function playInstruction() {
     var btn = document.getElementById('btnInstruction');
     if (btn) btn.classList.add('speaking');
-    speak('Aprenda como as sílabas se juntam para formar palavras. Toque nos exemplos para ouvir.', function() {
+    speak('Aprenda como as sílabas se juntam para formar palavras. Toque nos exemplos para ouvir.', function () {
         if (btn) btn.classList.remove('speaking');
     });
 }
 
 function playDemo(word, btn) {
     if (btn) btn.classList.add('speaking');
-    speak(word, function() {
+    speak(word, function () {
         if (btn) btn.classList.remove('speaking');
     });
 }
@@ -199,6 +188,14 @@ function shuffle(arr) {
     return a;
 }
 
+// ============================================================================
+// EXERCÍCIO PRINCIPAL DE SÍLABAS
+// initExercise: sorteia 10 palavras e reinicia placar
+// loadQuestion: renderiza a palavra e os 3 pares de sílabas (correto + 2 distratores)
+// buildOptions: monta o par correto e dois pares errados a partir dos distratores da palavra
+// checkAnswer: valida o par escolhido, atualiza acertos/erros e dá feedback sonoro
+// showCompletion: exibe tela final com resumo e salva o progresso
+// ============================================================================
 function initExercise() {
     questions = shuffle(wordBank.slice()).slice(0, TOTAL);
     currentIdx = 0; hits = 0; misses = 0; answered = false; errorLog = [];
@@ -231,7 +228,7 @@ function loadQuestion() {
     var optCont = document.getElementById('optionsContainer');
     if (optCont) {
         optCont.innerHTML = '';
-        opts.forEach(function(opt) {
+        opts.forEach(function (opt) {
             var btn = document.createElement('button');
             btn.className = 'btn-option-syl';
             btn.setAttribute('data-s1', opt.s1);
@@ -239,7 +236,7 @@ function loadQuestion() {
             btn.setAttribute('aria-label', opt.s1 + ' + ' + opt.s2 + ' = ' + opt.s1 + opt.s2);
             btn.innerHTML = '<span class="syl syl-1">' + opt.s1 + '</span><span class="syl-plus">+</span><span class="syl syl-2">' + opt.s2 + '</span><span class="syl-result">= ' + opt.s1 + opt.s2 + '</span>';
             var isCorrect = opt.s1 === q.syl1 && opt.s2 === q.syl2;
-            btn.onclick = (function(ic, o, b) { return function() { checkAnswer(ic, o, b); }; })(isCorrect, opt, btn);
+            btn.onclick = (function (ic, o, b) { return function () { checkAnswer(ic, o, b); }; })(isCorrect, opt, btn);
             optCont.appendChild(btn);
         });
     }
@@ -250,8 +247,8 @@ function buildOptions(q) {
     var dist = q.distractors.slice();
     var wrong = [];
     for (var i = 0; i < dist.length - 1 && wrong.length < 2; i += 2) {
-        if (dist[i] !== q.syl1 || dist[i+1] !== q.syl2) {
-            wrong.push({ s1: dist[i], s2: dist[i+1] });
+        if (dist[i] !== q.syl1 || dist[i + 1] !== q.syl2) {
+            wrong.push({ s1: dist[i], s2: dist[i + 1] });
         }
     }
     while (wrong.length < 2) wrong.push({ s1: 'MO', s2: 'TA' });
@@ -263,7 +260,7 @@ function playQuestionAudio() {
     var q = questions[currentIdx];
     var btn = document.getElementById('btnExerciseAudio');
     if (btn) btn.classList.add('speaking');
-    speak('Qual par de sílabas forma a palavra: ' + q.word.toLowerCase() + '?', function() {
+    speak('Qual par de sílabas forma a palavra: ' + q.word.toLowerCase() + '?', function () {
         if (btn) btn.classList.remove('speaking');
     });
 }
@@ -271,7 +268,7 @@ function playQuestionAudio() {
 function playHelpExercise() {
     var btn = document.getElementById('btnHelpExercise');
     if (btn) btn.classList.add('speaking');
-    speak('Escolha o par de sílabas que forma a palavra ouvida.', function() {
+    speak('Escolha o par de sílabas que forma a palavra ouvida.', function () {
         if (btn) btn.classList.remove('speaking');
     });
 }
@@ -279,7 +276,7 @@ function playHelpExercise() {
 function checkAnswer(isCorrect, opt, btn) {
     if (answered) return;
     answered = true;
-    document.querySelectorAll('.btn-option-syl').forEach(function(b) { b.disabled = true; });
+    document.querySelectorAll('.btn-option-syl').forEach(function (b) { b.disabled = true; });
     btn.classList.add(isCorrect ? 'correct' : 'wrong');
     if (!isCorrect) {
         var corrBtn = document.querySelector('.btn-option-syl[data-s1="' + questions[currentIdx].syl1 + '"][data-s2="' + questions[currentIdx].syl2 + '"]');
@@ -298,7 +295,7 @@ function checkAnswer(isCorrect, opt, btn) {
         speak('A resposta é ' + questions[currentIdx].syl1 + ' mais ' + questions[currentIdx].syl2 + '.');
     }
     var isLast = currentIdx >= TOTAL - 1;
-    setTimeout(function() {
+    setTimeout(function () {
         var fb = document.getElementById('feedbackArea');
         if (fb && !fb.querySelector('.btn-next')) {
             var btnNext = document.createElement('button');
@@ -344,7 +341,7 @@ function showCompletion() {
     if (errList) errList.innerHTML = '';
     if (errorLog.length > 0 && errSum && errList) {
         errSum.style.display = 'block';
-        errorLog.forEach(function(e) {
+        errorLog.forEach(function (e) {
             var li = document.createElement('li');
             li.innerHTML = 'Palavra: <strong>' + e.word + '</strong> — você escolheu <span class="wrong-answer">' + e.chosen + '</span>';
             errList.appendChild(li);
@@ -354,10 +351,16 @@ function showCompletion() {
     speak('Parabéns! Você terminou! ' + msg);
 }
 
+// ============================================================================
+// PERSISTÊNCIA DE PROGRESSO E NAVEGAÇÃO ENTRE LETRAS
+// salvarProgresso: salva pontuação da lição 'silabas' via AprendIDosAuth (Supabase + localStorage)
+// showLetter / nextLetter / prevLetter: exibe a seção de sílabas de uma letra e
+//   atualiza a barra de navegação lateral, desabilitando botões nos extremos
+// ============================================================================
 function salvarProgresso() {
     var data = { completed: true, score: hits, total: TOTAL, misses: misses, savedAt: new Date().toISOString() };
     if (window.AprendIDosAuth && window.AprendIDosAuth.saveLessonProgress) {
-        try { return window.AprendIDosAuth.saveLessonProgress('silabas', data); } catch(e) {}
+        try { return window.AprendIDosAuth.saveLessonProgress('silabas', data); } catch (e) { }
     }
     return Promise.resolve({ status: 'failed', success: false, localSaved: false, synced: false });
 }
@@ -381,14 +384,14 @@ async function salvarEVerOutras(event) {
                 return;
             }
         }
-    } catch(e) {
+    } catch (e) {
         if (btn) {
             btn.innerHTML = '<i class="fas fa-exclamation-circle"></i> Falha ao salvar. Tente novamente.';
             btn.disabled = false;
         }
         return;
     }
-    setTimeout(function() { window.location.href = 'licoes.html'; }, 500);
+    setTimeout(function () { window.location.href = 'licoes.html'; }, 500);
 }
 
 function verificarLicaoConcluida() {
@@ -406,7 +409,7 @@ function toggleMenu() {
     if (menu && btn) { var open = menu.classList.toggle('open'); btn.setAttribute('aria-expanded', open); }
 }
 
-document.addEventListener('click', function(e) {
+document.addEventListener('click', function (e) {
     var menu = document.getElementById('mobileMenu'), btn = document.querySelector('.navbar-hamburger');
     if (menu && btn && menu.classList.contains('open') && !menu.contains(e.target) && !btn.contains(e.target)) {
         menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
@@ -423,7 +426,7 @@ function showLetter(letterKey) {
     if (idx === -1) idx = 0;
     currentLetterIdx = idx;
 
-    lettersList.forEach(function(l) {
+    lettersList.forEach(function (l) {
         var sec = document.getElementById('letra-' + l);
         var btn = document.getElementById('btn-nav-' + l);
         if (sec) {
@@ -445,15 +448,15 @@ function showLetter(letterKey) {
         var isLast = (currentLetterIdx === lettersList.length - 1);
         var prevBtns = activeSec.querySelectorAll('.btn-step-prev');
         var nextBtns = activeSec.querySelectorAll('.btn-step-next');
-        prevBtns.forEach(function(b) { b.disabled = isFirst; });
-        nextBtns.forEach(function(b) { b.disabled = isLast; });
+        prevBtns.forEach(function (b) { b.disabled = isFirst; });
+        nextBtns.forEach(function (b) { b.disabled = isLast; });
     }
     if (activeBtn) {
         activeBtn.classList.add('active');
         activeBtn.setAttribute('aria-selected', 'true');
         try {
             activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        } catch(e) {}
+        } catch (e) { }
     }
 
     var navWrapper = document.getElementById('grade-letras');
@@ -484,14 +487,14 @@ window.salvarEVerOutras = salvarEVerOutras; window.toggleMenu = toggleMenu;
 window.showLetter = showLetter; window.nextLetter = nextLetter; window.prevLetter = prevLetter;
 window.stopAllAudio = stopAllAudio;
 
-if (document.readyState === 'loading') { 
-    document.addEventListener('DOMContentLoaded', function() { 
-        initExercise(); 
-        verificarLicaoConcluida(); 
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+        initExercise();
+        verificarLicaoConcluida();
         showLetter('b');
-    }); 
-} else { 
-    initExercise(); 
-    verificarLicaoConcluida(); 
+    });
+} else {
+    initExercise();
+    verificarLicaoConcluida();
     showLetter('b');
 }

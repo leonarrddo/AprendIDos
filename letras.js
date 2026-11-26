@@ -344,6 +344,13 @@ if ('speechSynthesis' in window) {
 
 var sequenceTimer = null;
 
+// ============================================================================
+// SISTEMA DE ÁUDIO DUPLO (GOOGLE TTS + WEB SPEECH API NATIVA)
+// stopAllAudio: interrompe qualquer áudio em andamento (elemento <audio> e síntese nativa)
+// playSegment: toca um único texto — Google TTS no Android/Windows, síntese nativa no iOS
+// speakSequence: encadeia segmentos em fila com pausas pedagógicas entre eles
+// speakNativo: fallback com Web Speech API (voz pt-BR), compatível com iOS síncrono
+// ============================================================================
 function stopAllAudio() {
     speechGeneration++;
     if (sequenceTimer) {
@@ -534,6 +541,8 @@ function speakNativo(text, onEnd, gen) {
 
 // ============================================================================
 // INTERAÇÃO COM OS CARDS DO ALFABETO
+// speakLetter: narra o nome, palavra e frase da letra tocada pelo usuário
+// playInstruction: lê a instrução inicial da página de alfabeto
 // ============================================================================
 function speakLetter(letter) {
     var item = alphabetData[letter];
@@ -563,6 +572,10 @@ function playInstruction() {
 
 // ============================================================================
 // ATIVIDADES DIDÁTICAS PROGRESSIVAS (1 a 4)
+// buildQuestionBank: monta 8 perguntas de 4 tipos diferentes (reconhecimento visual,
+//   auditivo, associação imagem-letra e par maiúscula-minúscula)
+// initExercise: reinicia o exercício zerando placar e carregando a 1ª pergunta
+// loadQuestion: renderiza a pergunta atual com suas 3 alternativas clicáveis
 // ============================================================================
 /**
  * As atividades seguem exatamente a ordem pedagógica pedida:
@@ -779,6 +792,7 @@ function playHelpExercise() {
     });
 }
 
+// checkAnswer: valida a alternativa escolhida, atualiza o placar e oferece feedback sonoro e visual
 function checkAnswer(selected) {
     if (answered) return;
     answered = true;
@@ -864,6 +878,7 @@ function nextQuestion() {
     }
 }
 
+// showCompletion: exibe a tela de resumo final com acertos, erros e mensagem de encorajamento
 function showCompletion() {
     var exCard = document.getElementById('exerciseCard');
     var compScreen = document.getElementById('completionScreen');
@@ -929,6 +944,8 @@ function restartExercise() {
 
 // ============================================================================
 // PERSISTÊNCIA DE PROGRESSO (LocalStorage + Supabase / AprendIDosAuth)
+// salvarProgressoLetras: salva pontuação da lição 'letras' via AprendIDosAuth (Supabase + localStorage)
+// salvarEVerOutras: salva e redireciona para a tela de lições após confirmação visual
 // ============================================================================
 function salvarProgressoLetras() {
     var progData = {
@@ -1065,6 +1082,10 @@ function getSvgForLetter(letter) {
 
 // ============================================================================
 // GERAÇÃO DINÂMICA DOS CARDS, FILTRAGEM E LEITURA GUIADA DO ALFABETO
+// renderAlphabetCards: gera dinamicamente os cards das letras com filtro vogal/consoante/todas
+// filterAlphabet: atualiza as abas e re-renderiza a grade ao mudar o filtro
+// togglePlayAllLetters / startAutoplay / stopAutoplay / playNextAutoplayLetter:
+//   leitura guiada automática que percorre as letras visíveis narrando nome, palavra e frase
 // ============================================================================
 var currentAlphabetFilter = 'all';
 var autoplayActive = false;
@@ -1208,7 +1229,11 @@ function playNextAutoplayLetter() {
 
 // ============================================================================
 // VISOR INTERATIVO DA CARTILHA (ESTILO CAMINHO SUAVE)
-// Desenvolvido com foco no idoso: letras grandes, áudio pausado e apoio visual.
+// abrirCartilha: abre o modal da cartilha para a letra selecionada e sincroniza a URL (?letra=X)
+// fecharCartilha: fecha o modal e limpa o parâmetro da URL, devolvendo foco ao elemento anterior
+// renderCartilhaCurrent: preenche o modal com imagem, letras, palavra, frase e grade de palavras
+// cartilhaProxima / cartilhaAnterior / tocarFraseCartilha / tocarPalavraCartilha:
+//   navegação e narração de conteúdo dentro da cartilha
 // ============================================================================
 var cartilhaKeys = Object.keys(alphabetData);
 var cartilhaCurrentIndex = 0;
@@ -1467,7 +1492,11 @@ window.tocarFraseCartilha = tocarFraseCartilha;
 window.tocarPalavraCartilha = tocarPalavraCartilha;
 window.tocarAudioCompletoCartilha = tocarAudioCompletoCartilha;
 
-// Inicialização automática ao carregar a página
+// ============================================================================
+// INICIALIZAÇÃO DA PÁGINA
+// inicializarPaginaLetras: renderiza os cards, inicia o exercício e abre a cartilha
+//   automaticamente se houver parâmetro ?letra=X na URL
+// ============================================================================
 function inicializarPaginaLetras() {
     renderAlphabetCards('all');
     initExercise();

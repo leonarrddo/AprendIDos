@@ -359,3 +359,10 @@ test('10. CSP em certificado.html inclui media-src e sw.js inclui arquivos do ce
   assert.match(swJs, /'certificado\.js'/);
   assert.match(swJs, /'certificado-logic\.js'/);
 });
+
+test('11. VLibras em certificado.html não possui atributo class duplicado e é ocultado no @media print', () => {
+  const certHtml = fs.readFileSync(path.join(rootDir, 'certificado.html'), 'utf8');
+  assert.doesNotMatch(certHtml, /<div[^>]*class="enabled"[^>]*class="no-print"/);
+  assert.match(certHtml, /<div[^>]*\bvw\b[^>]*class="enabled no-print"/);
+  assert.match(certHtml, /@media print[\s\S]*\[vw\][\s\S]*\[vw\] \*[\s\S]*display:\s*none !important/);
+});

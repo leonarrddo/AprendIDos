@@ -1,3 +1,7 @@
+/**
+ * Script auxiliar de desenvolvimento (não usado em produção).
+ * Verificação exploratória da integração do PWA (manifest e service worker) via Puppeteer.
+ */
 const fs = require('fs');
 const path = require('path');
 const http = require('http');

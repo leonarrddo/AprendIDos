@@ -1468,7 +1468,8 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-// Expõe no escopo global (window) para compatibilidade completa
+// Expõe no escopo global (window) para os botões onclick do HTML
+// (áudio, exercício de múltipla escolha, alfabeto SVG, cartilha e menu)
 window.speak = speak;
 window.speakLetter = speakLetter;
 window.playInstruction = playInstruction;

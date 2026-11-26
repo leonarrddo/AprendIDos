@@ -1,3 +1,7 @@
+/**
+ * Script auxiliar de desenvolvimento (não usado em produção).
+ * Inspeção exploratória via Puppeteer da exibição de letras em palavras.html.
+ */
 import puppeteer from 'puppeteer';
 
 async function checkLetter() {

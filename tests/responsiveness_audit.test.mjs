@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Auditoria Automatizada de Responsividade
+ * Verifica via Puppeteer que as páginas não sofrem quebra de layout ou overflow em telas menores.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer';

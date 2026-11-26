@@ -586,8 +586,16 @@
       .modal-backdrop-custom,
       .no-print,
       #vlibras,
-      [vw] {
+      [vw],
+      [vw] *,
+      div[vw],
+      [vw-access-button],
+      [vw-plugin-wrapper],
+      .vw-plugin-top-wrapper,
+      .vpw-box {
         display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
       }
 
       .main-content {
@@ -815,7 +823,7 @@
   <script type="module" src="certificado.js"></script>
 
   <!-- Componente VLibras (Acessibilidade em LIBRAS) -->
-  <div vw class="enabled" class="no-print">
+  <div vw class="enabled no-print">
     <div vw-access-button class="active"></div>
     <div vw-plugin-wrapper>
       <div class="vw-plugin-top-wrapper"></div>

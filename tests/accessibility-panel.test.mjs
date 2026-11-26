@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes do Painel de Acessibilidade
+ * Verifica via Puppeteer o funcionamento do painel de acessibilidade (fonte, contraste e controles).
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer';

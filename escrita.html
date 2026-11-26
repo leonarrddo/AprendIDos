@@ -294,6 +294,76 @@
             background: #FFCDD2;
         }
 
+        /* BARRA DE AUXÍLIO PEDAGÓGICO (DEMONSTRAÇÃO) */
+        .writing-guidance-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.9rem;
+            padding: 0.6rem 1rem;
+            background: #F1F8E9;
+            border: 2px solid #C8E6C9;
+            border-radius: var(--radius-sm);
+        }
+        .writing-guidance-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--green-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .writing-guidance-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .btn-guide-sm {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.85rem;
+            font-size: 0.9rem;
+            font-weight: 800;
+            font-family: 'Nunito', sans-serif;
+            border-radius: 8px;
+            border: 2px solid #81C784;
+            background: #FFFFFF;
+            color: var(--green-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-guide-sm:hover {
+            background: var(--green-pale);
+            border-color: var(--green);
+            transform: translateY(-1px);
+        }
+        .btn-guide-sm.active {
+            background: var(--green);
+            color: #FFFFFF;
+            border-color: var(--green-dark);
+        }
+        body.dark-mode .writing-guidance-bar {
+            background-color: #16241C !important;
+            border-color: #1E462B !important;
+        }
+        body.dark-mode .writing-guidance-title {
+            color: #4ADE80 !important;
+        }
+        body.dark-mode .btn-guide-sm {
+            background-color: #1E2836 !important;
+            color: #4ADE80 !important;
+            border-color: #22C55E !important;
+        }
+        body.dark-mode .btn-guide-sm.active {
+            background-color: #22C55E !important;
+            color: #FFFFFF !important;
+            border-color: #16A34A !important;
+        }
+
         /* CANVAS DE ESCRITA */
         .canvas-wrapper {
             position: relative;
@@ -694,6 +764,19 @@
                 <div class="controls-right">
                     <button type="button" class="btn-action-sm btn-clear" onclick="clearWritingCanvas()" aria-label="Apagar e começar de novo">
                         <i class="fas fa-eraser"></i> Apagar
+                    </button>
+                </div>
+            </div>
+
+            <!-- BARRA DE AUXÍLIO PEDAGÓGICO (DEMONSTRAÇÃO) -->
+            <div class="writing-guidance-bar" id="writingGuidanceBar">
+                <div class="writing-guidance-title">
+                    <i class="fas fa-hands-helping"></i>
+                    <span>Auxílio de Caligrafia:</span>
+                </div>
+                <div class="writing-guidance-actions">
+                    <button type="button" class="btn-guide-sm" id="btnDemoTrace" onclick="playWritingDemo()" aria-label="Ver demonstração animada do traçado">
+                        <i class="fas fa-play"></i> <span id="btnDemoText">Ver como escrever</span>
                     </button>
                 </div>
             </div>

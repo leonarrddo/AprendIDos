@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes da Atividade Sílabas
+ * Verifica estrutura de dados, sintaxe JS e comportamento do exercício de sílabas.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

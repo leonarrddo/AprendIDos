@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes do Banner de Revisão de Lição Concluída (review-progress.js)
+ * Verifica exibição e limpeza do banner quando uma atividade já foi concluída.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

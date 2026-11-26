@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes de Responsividade do Canvas de Escrita
+ * Verifica conversão de coordenadas, reescalonamento de traços e proteção contra zoom/rotação.
+ */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

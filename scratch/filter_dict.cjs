@@ -1,3 +1,7 @@
+/**
+ * Script auxiliar de desenvolvimento (não usado em produção).
+ * Filtra entradas específicas de scratch/catalog_dict.json durante a curadoria do catálogo.
+ */
 const fs = require('fs');
 
 const dict = JSON.parse(fs.readFileSync('scratch/catalog_dict.json', 'utf8'));

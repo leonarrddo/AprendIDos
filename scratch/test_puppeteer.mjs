@@ -1,3 +1,7 @@
+/**
+ * Script auxiliar de desenvolvimento (não usado em produção).
+ * Teste exploratório manual com Puppeteer para capturar logs e erros de console nas páginas.
+ */
 import puppeteer from 'puppeteer';
 
 async function run() {

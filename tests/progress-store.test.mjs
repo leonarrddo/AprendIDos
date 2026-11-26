@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes do Armazenamento de Progresso (progress-store.js)
+ * Verifica isolamento por usuário, sincronização com Supabase e fallback local.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProgressStore, getProgressStorageKey } from '../progress-store.js';

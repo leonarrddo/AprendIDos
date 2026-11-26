@@ -1,3 +1,7 @@
+/**
+ * Script auxiliar de desenvolvimento (não usado em produção).
+ * Faz varredura das páginas HTML para conferir referências a imagens e assets locais.
+ */
 const fs = require('fs');
 const path = require('path');
 

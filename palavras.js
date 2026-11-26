@@ -2488,6 +2488,8 @@ document.addEventListener('click', function(e) {
     }
 });
 
+// Exporta funções no escopo global (window) para os botões onclick do HTML
+// (áudio, navegação do catálogo A-Z, modal de palavra, exercício e menu)
 window.speak = speak;
 window.playInstruction = playInstruction;
 window.playCurrentLetterSound = playCurrentLetterSound;

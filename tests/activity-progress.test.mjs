@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes de Salvamento de Progresso das Atividades
+ * Verifica se cada lição diferencia corretamente salvamento na nuvem, local e falha.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

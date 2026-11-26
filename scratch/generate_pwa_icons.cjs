@@ -1,3 +1,7 @@
+/**
+ * Script auxiliar de desenvolvimento (não usado em produção).
+ * Gera os ícones PNG do PWA na pasta icons/ usando Puppeteer.
+ */
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');

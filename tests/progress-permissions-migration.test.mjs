@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes das Migrations de Permissões do Progresso
+ * Verifica se as migrations do Supabase revogam TRUNCATE e mantêm RLS em progresso_licoes.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';

@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes de Navegação na Recuperação de Senha
+ * Verifica via Puppeteer o fluxo de navegação e recuperação de conta.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

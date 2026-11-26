@@ -542,6 +542,7 @@ var letterTraceTips = {
     'Z': 'Letra Z: faça um traço deitado em cima, desça inclinado para a esquerda e faça outro traço deitado embaixo.'
 };
 
+// Inicializa o quadro de escrita (<canvas>), configura resolução DPR, eventos de toque/mouse e redimensionamento
 function initWritingCanvas(name) {
     writingCanvas = document.getElementById('writingCanvas');
     if (!writingCanvas) return;
@@ -560,6 +561,7 @@ function initWritingCanvas(name) {
     }
 }
 
+// Calcula o layout (fonte, altura e quebra em 1 ou 2 linhas) conforme a largura do canvas e o tamanho do nome
 function getCanvasLayout(width, name) {
     if (!name || !name.trim()) {
         return {
@@ -723,6 +725,7 @@ function handleCanvasResize() {
     }, 100);
 }
 
+// Calcula a caixa delimitadora (x1, x2, y1, y2, baseline) de cada letra para desenhar guias e isolar traços na avaliação
 function getLetterMetrics() {
     if (!writingCanvas || !currentName) return [];
     var width = parseFloat(writingCanvas.style.width) || 600;
@@ -766,6 +769,7 @@ function getLetterMetrics() {
     return list;
 }
 
+// Desenha as pautas de caderno e as letras pontilhadas (modo Cobrir Letras) ou linha de assinatura (modo Livre)
 function drawBackgroundGuides() {
     if (!writingCanvas || !writingCtx) return;
     var width = parseFloat(writingCanvas.style.width) || 600;
@@ -1003,6 +1007,7 @@ function redrawWritingCanvas() {
     });
 }
 
+// Converte as coordenadas do evento de toque/mouse na tela para as coordenadas lógicas do canvas
 function getCanvasCoordinates(e) {
     var rect = writingCanvas.getBoundingClientRect();
     var logicalWidth = parseFloat(writingCanvas.style.width) || prevCanvasWidth || (writingCanvas.width / (window.devicePixelRatio || 1));
@@ -1015,6 +1020,7 @@ function getCanvasCoordinates(e) {
     };
 }
 
+// Captura Pointer Events (toque e mouse) para desenhar traços suaves no canvas e disparar a avaliação ao soltar
 function attachCanvasEvents() {
     if (!writingCanvas) return;
     writingCanvas.style.touchAction = 'none';
@@ -1464,6 +1470,7 @@ var demoCurrentLetterIdx = -1;
 // Traços já desenhados pelo demo (acumulados para persistência visual)
 var demoDrawnStrokes = [];
 
+// Inicia a animação passo a passo do traçado das letras usando runLetterDemo() e LETTER_PATHS de letter-paths.js
 function playWritingDemo() {
     if (isDemoPlaying) {
         stopWritingDemo();
@@ -1562,6 +1569,7 @@ function playWritingDemo() {
     }, 1400);
 }
 
+// Interrompe a demonstração animada, limpa os temporizadores e restaura o canvas e o botão "Ver como escrever"
 function stopWritingDemo() {
     isDemoPlaying = false;
     demoCurrentLetterIdx = -1;
@@ -1741,6 +1749,8 @@ function prefillUserName() {
     } catch(e) {}
 }
 
+// Expõe funções no escopo global (window) para os botões onclick do HTML e testes:
+// áudio/análise do nome, montagem de letras, progresso e controles do quadro de escrita
 window.speak = speak; window.playInstruction = playInstruction; window.analyzeName = analyzeName;
 window.speakName = speakName; window.speakNameSpelled = speakNameSpelled;
 window.pickLetter = pickLetter; window.renderExercise = renderExercise;

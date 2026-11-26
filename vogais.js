@@ -1212,7 +1212,8 @@ document.addEventListener('click', function(e) {
     }
 });
 
-// Vincula funções ao escopo global (window) para compatibilidade com os handlers HTML
+// Vincula funções ao escopo global (window) para os botões onclick do HTML
+// (áudio das vogais, exercício, salvamento de progresso, revisão e menu)
 window.speak = speak;
 window.speakVowel = speakVowel;
 window.playInstruction = playInstruction;

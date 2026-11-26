@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes de Expansão e CSP dos Módulos de Ensino
+ * Verifica a Política de Segurança de Conteúdo (CSP) e recursos dos módulos atualizados.
+ */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

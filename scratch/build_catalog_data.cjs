@@ -1,3 +1,7 @@
+/**
+ * Script auxiliar de desenvolvimento (não usado em produção).
+ * Monta a estrutura base do dicionário de palavras A-Z usado para gerar o catálogo de palavras.
+ */
 const fs = require('fs');
 const path = require('path');
 

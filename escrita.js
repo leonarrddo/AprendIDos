@@ -48,6 +48,12 @@ var hasPassedCurrentWord = false;
 var prevCanvasWidth = 0;
 var prevCanvasHeight = 0;
 var resizeDebounceTimer = null;
+var isDemoPlaying = false;
+var demoTimer = null;
+var demoStartTimeout = null;
+var demoFinishTimeout = null;
+var demoCurrentLetterIdx = -1;
+var demoDrawnStrokes = [];
 
 // ============================================================
 // MOTOR DE VOZ (ANTI-ECO & ANTI-REPETIÇÃO)
@@ -247,6 +253,7 @@ function initExercise() {
 }
 
 function loadWord() {
+    if (typeof stopWritingDemo === 'function') stopWritingDemo();
     var q = questions[currentIdx];
     if (!q) return;
 
@@ -391,6 +398,7 @@ function attachCanvasEvents() {
 
     writingCanvas.addEventListener('pointerdown', function(e) {
         e.preventDefault();
+        if (isDemoPlaying) stopWritingDemo();
         try { writingCanvas.setPointerCapture(e.pointerId); } catch(err) {}
 
         var pt = getCanvasCoordinates(e);
@@ -465,6 +473,9 @@ function setPenColor(color, btn) {
 // ============================================================
 function toggleWordGuide() {
     hideWordGuide = !hideWordGuide;
+    if (hideWordGuide) {
+        stopWritingDemo();
+    }
     var btn = document.getElementById('btnToggleWordGuide');
     if (btn) {
         btn.setAttribute('aria-pressed', hideWordGuide ? 'true' : 'false');
@@ -482,6 +493,7 @@ function toggleWordGuide() {
 }
 
 function clearWritingCanvas() {
+    if (typeof stopWritingDemo === 'function') stopWritingDemo();
     strokes = [];
     currentStroke = null;
     lastPoint = null;
@@ -491,6 +503,125 @@ function clearWritingCanvas() {
     if (hint) hint.style.opacity = '1';
     renderLetterTracker();
     updateEvaluationUI(0, 0, 'Quadro limpo! Escreva novamente a palavra com calma.', 'info');
+}
+
+// ============================================================
+// DEMONSTRAÇÃO ANIMADA DE CALIGRAFIA (usa LETTER_PATHS reais)
+// ============================================================
+// Inicia a animação passo a passo do traçado da palavra usando runLetterDemo() e LETTER_PATHS de letter-paths.js
+function playWritingDemo() {
+    if (isDemoPlaying) {
+        stopWritingDemo();
+        return;
+    }
+
+    var q = questions[currentIdx];
+    if (!q) return;
+
+    if (hideWordGuide) {
+        speak('Mostre a palavra no fundo para ver a demonstração.');
+        return;
+    }
+
+    var metrics = getLetterMetrics();
+    if (metrics.length === 0) {
+        return;
+    }
+
+    if (typeof runLetterDemo !== 'function') {
+        speak('Demonstração indisponível no momento.');
+        return;
+    }
+
+    isDemoPlaying = true;
+    demoDrawnStrokes = [];
+    var btn = document.getElementById('btnDemoTrace');
+    var textEl = document.getElementById('btnDemoText');
+    if (btn) btn.classList.add('active');
+    if (textEl) textEl.textContent = 'Parar demonstração';
+
+    if (typeof stopDemo === 'function') stopDemo();
+    if (demoStartTimeout) { clearTimeout(demoStartTimeout); demoStartTimeout = null; }
+    if (demoFinishTimeout) { clearTimeout(demoFinishTimeout); demoFinishTimeout = null; }
+
+    speak('Observe como escrevemos a palavra ' + q.audio + '.');
+
+    demoStartTimeout = setTimeout(function() {
+        demoStartTimeout = null;
+        if (!isDemoPlaying) return;
+
+        runLetterDemo({
+            ctx: writingCtx,
+            letterMetrics: metrics,
+            getBackground: function() {
+                redrawWritingCanvas();
+
+                demoDrawnStrokes.forEach(function(dStroke) {
+                    if (!dStroke || dStroke.length < 2) return;
+                    writingCtx.save();
+                    writingCtx.strokeStyle = '#1565C0';
+                    writingCtx.lineWidth = 5.5;
+                    writingCtx.lineCap = 'round';
+                    writingCtx.lineJoin = 'round';
+                    writingCtx.beginPath();
+                    writingCtx.moveTo(dStroke[0].x, dStroke[0].y);
+                    for (var di = 1; di < dStroke.length; di++) {
+                        writingCtx.lineTo(dStroke[di].x, dStroke[di].y);
+                    }
+                    writingCtx.stroke();
+                    writingCtx.restore();
+                });
+
+                if (demoCurrentLetterIdx >= 0 && demoCurrentLetterIdx < metrics.length) {
+                    var m = metrics[demoCurrentLetterIdx];
+                    writingCtx.save();
+                    writingCtx.font = 'bold ' + m.fontSize + 'px Nunito, sans-serif';
+                    writingCtx.textBaseline = 'alphabetic';
+                    writingCtx.textAlign = 'left';
+                    writingCtx.fillStyle = 'rgba(46, 125, 50, 0.35)';
+                    writingCtx.fillText(m.char, m.x1, m.baseline);
+                    writingCtx.restore();
+                }
+            },
+            onStrokeComplete: function(strokePoints) {
+                if (strokePoints && strokePoints.length >= 2) {
+                    demoDrawnStrokes.push(strokePoints.slice());
+                }
+            },
+            onLetterStart: function(m, idx) {
+                demoCurrentLetterIdx = idx;
+            },
+            onLetterEnd: function() {},
+            onComplete: function() {
+                demoCurrentLetterIdx = -1;
+                demoFinishTimeout = setTimeout(function() {
+                    demoFinishTimeout = null;
+                    demoDrawnStrokes = [];
+                    stopWritingDemo();
+                    speak('Agora é a sua vez. Passe o dedo seguindo as letras.');
+                }, 2000);
+            },
+            strokeSpeedMs: 1200,
+            pauseBetweenStrokes: 320,
+            pauseBetweenLetters: 900
+        });
+    }, 1400);
+}
+
+// Interrompe a demonstração animada, limpa os temporizadores e restaura o canvas e o botão "Ver como escrever"
+function stopWritingDemo() {
+    isDemoPlaying = false;
+    demoCurrentLetterIdx = -1;
+    demoDrawnStrokes = [];
+    if (typeof stopDemo === 'function') stopDemo();
+    if (demoTimer) { clearTimeout(demoTimer); demoTimer = null; }
+    if (demoStartTimeout) { clearTimeout(demoStartTimeout); demoStartTimeout = null; }
+    if (demoFinishTimeout) { clearTimeout(demoFinishTimeout); demoFinishTimeout = null; }
+    var btn = document.getElementById('btnDemoTrace');
+    var textEl = document.getElementById('btnDemoText');
+    if (btn) btn.classList.remove('active');
+    if (textEl) textEl.textContent = 'Ver como escrever';
+    redrawWritingCanvas();
 }
 
 // ============================================================
@@ -999,6 +1130,7 @@ function evaluateLetterFallback(m, allStrokes) {
 // restartExercise: reinicia o exercício do começo com novas palavras sorteadas
 // ============================================================
 function nextWord() {
+    if (typeof stopWritingDemo === 'function') stopWritingDemo();
     stopAllAudio();
     currentIdx++;
     if (currentIdx >= TOTAL) {
@@ -1009,6 +1141,7 @@ function nextWord() {
 }
 
 function showCompletion() {
+    if (typeof stopWritingDemo === 'function') stopWritingDemo();
     stopAllAudio();
     var layout = document.getElementById('exerciseLayout');
     var comp = document.getElementById('completionScreen');
@@ -1028,6 +1161,7 @@ function showCompletion() {
 }
 
 function restartExercise() {
+    stopWritingDemo();
     stopAllAudio();
     initExercise();
 }

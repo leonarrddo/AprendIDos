@@ -1045,7 +1045,8 @@ document.addEventListener('click', function(e) {
     }
 });
 
-// Expondo métodos no window
+// Expõe no escopo global (window) para os botões onclick do HTML
+// (áudio, cartilha de consoantes, exercício, salvamento de progresso e menu)
 window.speak = speak;
 window.abrirCartilha = abrirCartilha;
 window.fecharCartilha = fecharCartilha;

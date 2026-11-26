@@ -303,6 +303,7 @@ function createWritingHarness({ result, strokes = [{ points: [{ x: 1, y: 1 }] }]
         evaluateLetterFallback() { return { passed: false, score: 0, coverage: 0, fallback: true }; },
         speak() {},
         stopAllAudio() {},
+        stopWritingDemo() {},
         loadWord() { env.loadedIndex = env.currentIdx; },
         salvarProgresso() { env.progressSaveCount = (env.progressSaveCount || 0) + 1; return Promise.resolve(); },
         console
@@ -370,4 +371,73 @@ test('Pontuação baixa oferece avanço manual sem aprovar a palavra', () => {
     assert.match(h.feedbackArea.innerHTML, /Próxima Palavra/);
     assert.equal(h.env.hasPassedCurrentWord, false);
     assert.equal(h.env.hits, 0);
+});
+
+test('Modo de demonstração em escrita.html e escrita.js funciona como em meunome', () => {
+    const escritaHtml = fs.readFileSync(path.join(rootDir, 'escrita.html'), 'utf8');
+    assert.match(escritaHtml, /id="btnDemoTrace"/);
+    assert.match(escritaHtml, /onclick="playWritingDemo\(\)"/);
+    assert.match(escritaHtml, /id="btnDemoText"/);
+
+    const btnClasses = new Set();
+    const btn = { classList: { add: c => btnClasses.add(c), remove: c => btnClasses.delete(c) } };
+    const textEl = { textContent: 'Ver como escrever' };
+    const spoken = [];
+    let demoStopped = 0;
+    let redrawn = 0;
+    let demoStarted = 0;
+
+    const env = {
+        isDemoPlaying: false,
+        demoTimer: null,
+        demoStartTimeout: null,
+        demoFinishTimeout: null,
+        demoCurrentLetterIdx: -1,
+        demoDrawnStrokes: [],
+        hideWordGuide: false,
+        questions: [{ word: 'BOLA', audio: 'Bola' }],
+        currentIdx: 0,
+        writingCtx: {},
+        document: {
+            getElementById(id) {
+                if (id === 'btnDemoTrace') return btn;
+                if (id === 'btnDemoText') return textEl;
+                return null;
+            }
+        },
+        getLetterMetrics: () => [{ char: 'B', x1: 10, x2: 50, y1: 10, y2: 90, baseline: 90, fontSize: 80 }],
+        runLetterDemo: () => { demoStarted++; },
+        stopDemo: () => { demoStopped++; },
+        redrawWritingCanvas: () => { redrawn++; },
+        speak: (msg) => { spoken.push(msg); },
+        setTimeout: (fn) => { fn(); return 1; },
+        clearTimeout: () => {}
+    };
+
+    const playSrc = extractFunction('playWritingDemo', '\nfunction stopWritingDemo');
+    const stopSrc = extractFunction('stopWritingDemo', '\n// ===');
+    const fns = new Function('env', `with (env) { ${playSrc}\n${stopSrc}\nreturn { playWritingDemo, stopWritingDemo }; }`)(env);
+
+    // Quando palavra no fundo está oculta, avisa e não inicia
+    env.hideWordGuide = true;
+    fns.playWritingDemo();
+    assert.equal(env.isDemoPlaying, false);
+    assert.equal(demoStarted, 0);
+    assert.match(spoken[0], /Mostre a palavra no fundo/);
+
+    // Quando palavra no fundo está visível, inicia demonstração
+    env.hideWordGuide = false;
+    fns.playWritingDemo();
+    assert.equal(env.isDemoPlaying, true);
+    assert.equal(demoStarted, 1);
+    assert.equal(btnClasses.has('active'), true);
+    assert.equal(textEl.textContent, 'Parar demonstração');
+
+    // Chamar novamente alterna para parar
+    fns.playWritingDemo();
+    assert.equal(env.isDemoPlaying, false);
+    assert.equal(btnClasses.has('active'), false);
+    assert.equal(textEl.textContent, 'Ver como escrever');
+    assert.ok(demoStopped >= 2);
+    assert.ok(redrawn >= 1);
 });

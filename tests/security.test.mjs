@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes de Segurança (Open Redirect e Configuração)
+ * Verifica bloqueio de redirecionamentos externos maliciosos (SEC-07) e chaves públicas.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sanitizeRedirectPath } from '../auth.js';

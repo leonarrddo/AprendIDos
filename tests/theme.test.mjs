@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes de Alternância de Tema (Claro/Escuro)
+ * Verifica via Puppeteer a persistência e aplicação do tema nas páginas do sistema.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer';

@@ -1267,37 +1267,45 @@ function runLetterDemo(params) {
 }
 
 // ============================================================
-// EXPORTACOES GLOBAIS
+// EXPORTACOES GLOBAIS (window)
+// Expõe dados, funções geométricas, avaliação e animação para
+// meunome.js, escrita.js e para os testes automatizados.
 // ============================================================
-window.LETTER_PATHS               = LETTER_PATHS;
-window.WRITING_EVALUATION_CONFIG  = WRITING_EVALUATION_CONFIG;
-window.WRITING_DEBUG              = WRITING_DEBUG;
 
-window.getLetterPath              = getLetterPath;
-window.scaleStroke                = scaleStroke;
-window.getScaledStrokesForLetter  = getScaledStrokesForLetter;
-window.getAllScaledPointsForLetter = getAllScaledPointsForLetter;
+// 1. Dados de referência e calibração da avaliação
+window.LETTER_PATHS               = LETTER_PATHS;               // Traçados ideais normalizados (0-1) de cada letra A-Z e acentuadas
+window.WRITING_EVALUATION_CONFIG  = WRITING_EVALUATION_CONFIG;  // Limites e pesos da nota (pontuação mínima, cobertura, tolerância)
+window.WRITING_DEBUG              = WRITING_DEBUG;              // Liga/desliga logs detalhados no console para calibrar a avaliação
 
-window.polylineLength             = polylineLength;
-window.filterNearbyPoints         = filterNearbyPoints;
-window.resamplePolyline           = resamplePolyline;
-window.distSq                     = distSq;
-window.dist                       = dist;
-window.pointToSegmentDist         = pointToSegmentDist;
-window.closestOnPolyline          = closestOnPolyline;
+// 2. Busca e conversão de escala para o tamanho da tela
+window.getLetterPath              = getLetterPath;              // Busca o traçado modelo de uma letra específica em LETTER_PATHS
+window.scaleStroke                = scaleStroke;                // Converte um traço normalizado (0-1) para pixels reais do canvas
+window.getScaledStrokesForLetter  = getScaledStrokesForLetter;  // Retorna todos os traços da letra já ajustados à posição/tamanho na tela
+window.getAllScaledPointsForLetter = getAllScaledPointsForLetter; // Junta todos os pontos escalados da letra em uma única lista
 
-window.calculateCoverage          = calculateCoverage;
-window.calculateSpatialAccuracy   = calculateSpatialAccuracy;
-window.calculateOutOfBoundsRatio  = calculateOutOfBoundsRatio;
-window.calculateStrokeOrder       = calculateStrokeOrder;
-window.calculateDirectionScore    = calculateDirectionScore;
-window.calculateStrokeLengthScore = calculateStrokeLengthScore;
-window.calculateStrokeCompletion  = calculateStrokeCompletion;
-window.evaluateLetter             = evaluateLetter;
-window.findBestLetterForStroke    = findBestLetterForStroke;
-window.filterStrokesForLetter     = filterStrokesForLetter;
+// 3. Geometria e preparação matemática dos traços
+window.polylineLength             = polylineLength;             // Calcula o comprimento total de um traço (soma dos segmentos)
+window.filterNearbyPoints         = filterNearbyPoints;         // Remove pontos repetidos/muito próximos quando o dedo para
+window.resamplePolyline           = resamplePolyline;           // Redistribui pontos em espaçamento uniforme para comparação justa
+window.distSq                     = distSq;                     // Distância ao quadrado entre dois pontos (mais rápida para cálculos)
+window.dist                       = dist;                       // Distância euclidiana real entre dois pontos
+window.pointToSegmentDist         = pointToSegmentDist;         // Distância de um ponto do aluno até um segmento do traçado modelo
+window.closestOnPolyline          = closestOnPolyline;          // Menor distância de um ponto do aluno até qualquer parte da letra modelo
 
-window.demoState                  = demoState;
-window.stopDemo                   = stopDemo;
-window.runLetterDemo              = runLetterDemo;
-window.animateSingleStroke        = animateSingleStroke;
+// 4. Critérios de avaliação multicritério da caligrafia
+window.calculateCoverage          = calculateCoverage;          // Mede quanto do traçado esperado da letra foi coberto pelo aluno
+window.calculateSpatialAccuracy   = calculateSpatialAccuracy;   // Mede quantos pontos ficaram dentro do corredor de tolerância
+window.calculateOutOfBoundsRatio  = calculateOutOfBoundsRatio;  // Mede a fração de pontos muito fora da letra (reprova rabiscos)
+window.calculateStrokeOrder       = calculateStrokeOrder;       // Verifica se os traços foram desenhados na ordem esperada
+window.calculateDirectionScore    = calculateDirectionScore;    // Verifica se o sentido do movimento (ex: cima->baixo) bate com o modelo
+window.calculateStrokeLengthScore = calculateStrokeLengthScore; // Compara o comprimento do traço feito com o comprimento esperado
+window.calculateStrokeCompletion  = calculateStrokeCompletion;  // Verifica se todos os traços necessários da letra foram realizados
+window.evaluateLetter             = evaluateLetter;             // Função principal: combina os critérios e retorna score e passed (true/false)
+window.findBestLetterForStroke    = findBestLetterForStroke;    // Identifica a qual letra da palavra pertence o traço recém-desenhado
+window.filterStrokesForLetter     = filterStrokesForLetter;     // Isola apenas os traços da letra atual, sem misturar letras vizinhas
+
+// 5. Demonstração animada ("Ver como escrever")
+window.demoState                  = demoState;                  // Guarda o estado atual da animação (se está rodando e timers/frames)
+window.stopDemo                   = stopDemo;                   // Interrompe imediatamente a animação de demonstração em andamento
+window.runLetterDemo              = runLetterDemo;              // Executa a animação passo a passo de todas as letras no canvas
+window.animateSingleStroke        = animateSingleStroke;        // Anima o desenho progressivo de um único traço no canvas

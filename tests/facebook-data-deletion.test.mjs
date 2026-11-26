@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes de Exclusão de Dados do Facebook (Meta Callback)
+ * Verifica validação da assinatura HMAC, registro do pedido e consulta de status.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';

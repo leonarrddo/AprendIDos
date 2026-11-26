@@ -1,3 +1,7 @@
+/**
+ * Script auxiliar de desenvolvimento (não usado em produção).
+ * Gera o arquivo palavras.js a partir do dicionário tratado em scratch/catalog_dict.json.
+ */
 const fs = require('fs');
 
 const dict = JSON.parse(fs.readFileSync('scratch/catalog_dict.json', 'utf8'));

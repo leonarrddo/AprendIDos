@@ -1,3 +1,7 @@
+/**
+ * AprendIDos — Testes da Atividade Palavras do Dia a Dia
+ * Verifica a estrutura de dados do catálogo A-Z e referências de imagens em palavras.js.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

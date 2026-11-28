@@ -55,6 +55,24 @@ function loadVoices() {
 }
 if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
 
+function stopAllAudio() {
+    speechGeneration++;
+    if (currentAudio) {
+        try {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            currentAudio.src = '';
+            currentAudio.onended = null;
+            currentAudio.onerror = null;
+        } catch (e) { }
+        currentAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) { }
+    }
+    document.querySelectorAll('.speaking').forEach(function (el) { el.classList.remove('speaking'); });
+}
+
 var isIOS = (function () {
     if (typeof navigator === 'undefined') return false;
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
